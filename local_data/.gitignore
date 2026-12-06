@@ -1,0 +1,13 @@
+https
+# https/server.crt
+# https/server.csr
+# https/server.key
+sessions
+storage.sqlite
+sessions.sqlite
+.env
+app.log
+server.config.json
+ai-log.jsonl
+uploads
+backup/*
