@@ -1,0 +1,20 @@
+---
+/**
+ * Página 404: el servidor la sirve (con estado 404) en cualquier ruta que no exista y en las privadas sin sesión.
+ *
+ * Página interna: el servidor no la sirve por su url.
+ */
+import Layout from '@components/Layout.astro'
+import Logo from '@components/Logo.astro'
+---
+
+<Layout title="Página no encontrada" sinCabecera>
+    <main class="cuadricula flex min-h-screen items-center justify-center px-4 text-center">
+        <div class="flex max-w-md flex-col items-center gap-4">
+            <Logo grande />
+            <div class="etiqueta mt-4 text-acento">Error 404</div>
+            <h1 class="text-3xl font-bold tracking-[-0.02em]">Página no encontrada</h1>
+            <p class="text-apagado">La página que buscas no existe o se ha movido.</p>
+        </div>
+    </main>
+</Layout>
