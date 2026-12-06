@@ -25,12 +25,14 @@ import { ErrorsController } from '@routes/api/errors/route.server.mjs'
 import { AiAuthorizePage } from '@routes/oauth/route.server.mjs'
 import { AiAuthorizeController } from '@routes/api/oauth/route.server.mjs'
 import { AiTokenController } from '@routes/oauth/token/route.server.mjs'
+import { AiMcpController } from '@routes/mcp/route.server.mjs'
 import { AiResourceMetadataController } from '@routes/well-known/oauth-protected-resource/route.server.mjs'
 import { AiServerMetadataController } from '@routes/well-known/oauth-authorization-server/route.server.mjs'
 import { LOGIN_API_URL, LOGIN_URL, LOGOUT_API_URL } from '@lib/api/LoginApi.mjs'
 import {
     AI_AUTHORIZE_API_URL,
     AI_AUTHORIZE_URL,
+    AI_MCP_URL,
     AI_RESOURCE_METADATA_URL,
     AI_SERVER_METADATA_URL,
     AI_TOKEN_URL,
@@ -74,6 +76,7 @@ const AI: Record<string, typeof Controller> = {
     [AI_AUTHORIZE_URL]: AiAuthorizePage,
     [AI_AUTHORIZE_API_URL]: AiAuthorizeController,
     [AI_TOKEN_URL]: AiTokenController,
+    [AI_MCP_URL]: AiMcpController,
     [AI_RESOURCE_METADATA_URL]: AiResourceMetadataController,
     [AI_SERVER_METADATA_URL]: AiServerMetadataController,
 }
