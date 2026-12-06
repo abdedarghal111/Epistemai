@@ -1,45 +1,49 @@
 # Epistemai
 
-Portal privado de conocimiento comprobado: documentos en Markdown con su resumen, etiquetas, estado y adjuntos, una biblioteca de archivos y un conector con Claude que los consulta y propone cambios. Hecho en Astro y servido por un servidor express.
+<p align="center">
+    <img src="./src/web/public/icon.svg" alt="App icon" width="200">
+</p>
 
-## Puesta en marcha
+<p align="center">
+    <a href="#qué-es-esto">Qué es esto</a> ·
+    <a href="#funcionalidades">Funcionalidades</a> ·
+    <a href="#desarrollo">Desarrollo</a> ·
+    <a href="#licencia">Licencia</a>
+</p>
 
-```sh
+## Qué es esto
+
+Es una especie de biblioteca donde puedes tener tus archivos markdown y editarlos, mostrarlos a otros usuarios o compartirlos.
+
+Está pensado como una biblioteca en la que guardas conocimiento ya comprobado o mediciones o información de manera centralizada. Por lo que soporta subir archivos, imágenes y bastantes tipos de archivos teniendo un buscador de manera ordenada.
+
+Una funcionalidad importante es que viene con un MCP montado, por lo que podrías conectar un conector de Claude, por ejemplo, y desde la propia aplicación decirle a Claude que te guarde en la biblioteca tu nuevo apunte, la información comprobada, las mediciones o lo que haga falta.
+
+## Funcionalidades
+
+- **Biblioteca de archivos:** crear documentos, subir archivos y compartir los documentos con enlaces temporales/permanentes si hace falta.
+- **Conector para Claude:** un servidor MCP con OAuth y de esta manera puedes permitir que la IA busque en la biblioteca y te diga lo que encuentra.
+- **Propuestas:** por seguridad, cada cambio de la IA se propone a ti para que lo apruebes antes de que se guarde.
+- **Roles:** diferentes niveles por seguridad: `admin` lo hace todo, `editor` crea y cambia pero no borra, y `visitor` solo consulta.
+- **Registro de errores:** los fallos del servidor, a mano en la web para que no se te pasen nunca.
+- **HTTPS automático:** pide y renueva su certificado de Let's Encrypt y lo gestiona de manera correcta.
+
+## Desarrollo
+
+Hace falta [Node](https://nodejs.org) 26 o superior y [pnpm](https://pnpm.io).
+
+```bash
 pnpm install
-pnpm run terminal    # crear el .env y el primer usuario admin
+pnpm run terminal    # crea el .env y el primer administrador
 pnpm run dev         # http://localhost:5431
+pnpm run test        # tests
+pnpm run build       # compila la web y el servidor en dist/
 ```
 
-## Comandos
+Para producción, la imagen del [`Dockerfile`](./Dockerfile) con `local_data` como volumen. Los usuarios se crean siempre desde la terminal: no hay registro.
 
-- `pnpm run dev`: desarrollo.
-- `pnpm run check`: tipos.
-- `pnpm run test`: tests.
-- `pnpm run build`: compila la web y el servidor en `dist/`.
-- `pnpm run terminal`: usuarios, base de datos, `.env` y copias de seguridad.
+Astro y Svelte 5 con Tailwind 4 para la web, y express 5 con sequelize sobre sqlite para el servidor.
 
-## Dónde está cada cosa
+## Licencia
 
-- `src/web/`: la web en Astro (páginas, componentes y estilos).
-- `src/web/routes/`: cada página y cada ruta de la API, en la carpeta de su url.
-- `src/server/`: el servidor.
-- `src/lib/`: lo que comparten la web y el servidor.
-- `src/scripts/`: la terminal.
-- `local_data/`: `.env`, base de datos, claves de sesión y copias (ver su README).
-
-## Portal
-
-- Login: `/login`. El resto de páginas solo se sirven con sesión; sin ella, llevan al login.
-- Roles: `admin` (lo hace todo, también gestionar los usuarios), `editor` (crea y cambia, pero no borra) y `visitor` (solo consulta). Los usuarios se crean desde la terminal (`pnpm run terminal`).
-- Las sesiones están en memoria: al reiniciar el servidor se cierran todas.
-
-## Producción
-
-- `pnpm run build` y `node --enable-source-maps dist/backend/main.server.mjs`, o la imagen del `Dockerfile` con `local_data` como volumen. La configuración (puertos, HTTPS y el dominio en `SERVER_HOSTNAME`) va en el `.env`.
-- Node necesita permiso para los puertos 80 y 443 (repetirlo al cambiar de versión de node): `sudo setcap 'cap_net_bind_service=+ep' "$(readlink -f "$(which node)")"`.
-- Con `USE_HTTPS='true'` sirve la web por HTTPS (`HTTPS_SERVER_PORT`) con un certificado de Let's Encrypt para `SERVER_HOSTNAME` y su `www.`, que pide al arrancar y renueva solo cuando le quedan menos de 30 días. La web está en `www.` + `SERVER_HOSTNAME`, y todo lo demás redirige ahí.
-- Para probarlo en local, [Pebble](https://github.com/letsencrypt/pebble) con `httpPort` igual a `HTTP_SERVER_PORT`, `SERVER_HOSTNAME='localhost'`, `ACME_DIRECTORY_URL='https://localhost:14000/dir'` y `ACME_CA_FILE_PATH` apuntando a su `test/certs/pebble.minica.pem`.
-
-## Autor y licencia
-
-Hecho por [Abderrahim Darghal Belkacemi](https://github.com/abdedarghal111). Publicado con la licencia [MIT](./LICENSE).
+MIT, ver [LICENSE](./LICENSE).
