@@ -12,6 +12,7 @@ import { SendCookie } from '@server/auth/CookieParser.mjs'
 import { JWTController, MAX_SESSION_LIFETIME } from '@server/auth/JWTController.server.mjs'
 import { AiAuth } from '@server/ai/AiAuth.server.mjs'
 import { AiProposals } from '@server/ai/AiProposals.server.mjs'
+import { AiUploads } from '@server/ai/AiUploads.server.mjs'
 
 // la cookie de sesión y los días que dura en el navegador
 // (con el prefijo __Host-: Secure, Path=/ y sin Domain)
@@ -90,6 +91,7 @@ export class SessionController {
         }
         AiAuth.endUserGrants(userId)
         AiProposals.endUserProposals(userId)
+        AiUploads.endUserUploads(userId)
     }
 
     /**
