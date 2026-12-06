@@ -10,7 +10,10 @@ import { RootPage } from '@routes/route.server.mjs'
 import { LoginPage } from '@routes/login/route.server.mjs'
 import { HomePage } from '@routes/home/route.server.mjs'
 import { LoginController } from '@routes/api/login/route.server.mjs'
-import { LOGIN_API_URL, LOGIN_URL } from '@lib/api/LoginApi.mjs'
+import { LogoutController } from '@routes/api/logout/route.server.mjs'
+import { AccountController } from '@routes/api/account/route.server.mjs'
+import { LOGIN_API_URL, LOGIN_URL, LOGOUT_API_URL } from '@lib/api/LoginApi.mjs'
+import { ACCOUNT_API_URL } from '@lib/api/AccountApi.mjs'
 import { HOME_URL } from '@lib/api/HomeApi.mjs'
 
 /** Las páginas: url -> controlador. */
@@ -23,6 +26,8 @@ const PAGES: Record<string, typeof Controller> = {
 /** La API: url -> controlador. */
 const API: Record<string, typeof Controller> = {
     [LOGIN_API_URL]: LoginController,
+    [LOGOUT_API_URL]: LogoutController,
+    [ACCOUNT_API_URL]: AccountController,
 }
 
 /** Todas las rutas que se sirven: url -> controlador. */

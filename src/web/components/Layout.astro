@@ -1,14 +1,16 @@
 ---
 /**
  * Estructura común de las páginas del portal: el documento HTML con su <head> (título, icono y CSS global), la
- * cabecera con el logo (que lleva al inicio), la navegación y el contenido. La navegación tiene las mismas
- * secciones en el escritorio (enlaces bajo la cabecera) y en el teléfono (una barra fija abajo).
+ * cabecera con el logo (que lleva al inicio) y la cuenta, la navegación y el contenido. La navegación tiene las mismas
+ * secciones en el escritorio (enlaces bajo la cabecera) y en el teléfono (una barra fija abajo). Las secciones solo
+ * para admins se muestran cuando <html> lleva data-rol="admin" (@see Account.svelte).
  *
  * Uso:  <Layout title="Documentos">contenido</Layout>
  *       <Layout title="Iniciar sesión" sinCabecera>contenido</Layout>  (solo el contenido)
  *
  * Todas las páginas llevan noindex.
  */
+import Account from '@components/Account.svelte'
 import Icon, { type IconName } from '@components/Icon.svelte'
 import Logo from '@components/Logo.astro'
 import { HOME_URL } from '@lib/api/HomeApi.mts'
@@ -56,6 +58,7 @@ const actual = Astro.url.pathname.replace(/\.html$/, '')
                     <a href={HOME_URL} aria-label="Inicio">
                         <Logo />
                     </a>
+                    <Account client:load />
                 </div>
                 <nav class="mx-auto hidden max-w-portal gap-6 px-8 md:flex" aria-label="Secciones">
                     {secciones.map(seccion => (
