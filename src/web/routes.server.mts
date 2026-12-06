@@ -11,6 +11,10 @@ import { LoginPage } from '@routes/login/route.server.mjs'
 import { HomePage } from '@routes/home/route.server.mjs'
 import { UsersPage } from '@routes/users/route.server.mjs'
 import { ErrorsPage } from '@routes/errors/route.server.mjs'
+import { PublicFileController } from '@routes/f/route.server.mjs'
+import { FilesController } from '@routes/api/files/route.server.mjs'
+import { FileDownloadController } from '@routes/api/files/download/route.server.mjs'
+import { FileLinksController } from '@routes/api/files/links/route.server.mjs'
 import { LoginController } from '@routes/api/login/route.server.mjs'
 import { LogoutController } from '@routes/api/logout/route.server.mjs'
 import { AccountController } from '@routes/api/account/route.server.mjs'
@@ -21,6 +25,7 @@ import { LOGIN_API_URL, LOGIN_URL, LOGOUT_API_URL } from '@lib/api/LoginApi.mjs'
 import { ACCOUNT_API_URL } from '@lib/api/AccountApi.mjs'
 import { HOME_URL } from '@lib/api/HomeApi.mjs'
 import { USER_PASSWORD_API_URL, USERS_API_URL, USERS_URL } from '@lib/api/UsersApi.mjs'
+import { FILE_DOWNLOAD_API_URL, FILE_LINKS_API_URL, FILES_API_URL, PUBLIC_FILE_URL } from '@lib/api/FilesApi.mjs'
 import { ERRORS_API_URL, ERRORS_URL } from '@lib/api/ErrorsApi.mjs'
 
 /** Las páginas: url -> controlador. */
@@ -32,6 +37,11 @@ const PAGES: Record<string, typeof Controller> = {
     [ERRORS_URL]: ErrorsPage,
 }
 
+/** Los enlaces de los archivos, sin sesión: url -> controlador. */
+const PUBLIC: Record<string, typeof Controller> = {
+    [`${PUBLIC_FILE_URL}/:token`]: PublicFileController,
+}
+
 /** La API: url -> controlador. */
 const API: Record<string, typeof Controller> = {
     [LOGIN_API_URL]: LoginController,
@@ -39,8 +49,11 @@ const API: Record<string, typeof Controller> = {
     [ACCOUNT_API_URL]: AccountController,
     [USERS_API_URL]: UsersController,
     [USER_PASSWORD_API_URL]: UserPasswordController,
+    [FILES_API_URL]: FilesController,
+    [FILE_DOWNLOAD_API_URL]: FileDownloadController,
+    [FILE_LINKS_API_URL]: FileLinksController,
     [ERRORS_API_URL]: ErrorsController,
 }
 
 /** Todas las rutas que se sirven: url -> controlador. */
-export const ROUTES: Record<string, typeof Controller> = { ...PAGES, ...API }
+export const ROUTES: Record<string, typeof Controller> = { ...PAGES, ...PUBLIC, ...API }

@@ -1,17 +1,20 @@
 /**
- * Tests del registro de rutas y de los permisos de los tipos de controlador: quién entra en cada ruta; y de la
- * comprobación de que los cuerpos llegan en UTF-8.
+ * Tests del registro de rutas y de los permisos de los tipos de controlador: quién entra en cada ruta y qué rutas
+ * reciben archivos y de quién; y de la comprobación de que los cuerpos llegan en UTF-8.
  */
 import type { Request, Response } from "express"
 import { ROUTES } from "@src/web/routes.server.mjs"
 import { HttpController } from "@server/http/HttpController.server.mjs"
 import { PageController } from "@server/http/PageController.server.mjs"
+import { UploadController } from "@server/http/UploadController.server.mjs"
+import type { HttpRequest } from "@server/http/HttpRequest.server.mjs"
 import { User } from "@server/database/models/User.server.mjs"
 import { callController } from "@server/http/callController.server.mjs"
 import { LOGIN_URL } from "@lib/api/LoginApi.mjs"
 import { HOME_URL } from "@lib/api/HomeApi.mjs"
 import { USERS_API_URL, USERS_URL } from "@lib/api/UsersApi.mjs"
 import { ERRORS_API_URL, ERRORS_URL } from "@lib/api/ErrorsApi.mjs"
+import { FILE_DOWNLOAD_API_URL, FILE_LINKS_API_URL, FILES_API_URL, PUBLIC_FILE_URL } from "@lib/api/FilesApi.mjs"
 
 describe("Routes tests", () => {
     let editor = { role: 'editor' } as User
@@ -43,12 +46,28 @@ describe("Routes tests", () => {
         }
     })
 
+    it("Serves the file apis with a session and the links without one", () => {
+        for (const url of [FILES_API_URL, FILE_DOWNLOAD_API_URL, FILE_LINKS_API_URL]) {
+            expect(ROUTES[url]!.admits(null)).withContext(url).toBeFalse()
+            expect(ROUTES[url]!.admits(editor)).withContext(url).toBeTrue()
+        }
+        expect(ROUTES[`${PUBLIC_FILE_URL}/:token`]!.admits(null)).toBeTrue()
+    })
+
     it("Gives every page a view", () => {
         for (const [url, route] of Object.entries(ROUTES)) {
             if (route.prototype instanceof PageController && url !== '/') {
                 expect((route as typeof PageController).view).withContext(url).not.toBe('')
             }
         }
+    })
+
+    it("Receives files only in the upload routes, and only with a session", () => {
+        let uploads = Object.entries(ROUTES).filter(([, route]) => route.prototype instanceof UploadController).map(([url]) => url)
+        expect(uploads).toEqual([FILES_API_URL])
+        let request = (user: User | null) => ({ user, req: { query: {} } }) as unknown as HttpRequest
+        let route = ROUTES[FILES_API_URL] as typeof UploadController
+        expect([route.admitsUpload(request(null)), route.admitsUpload(request(editor))]).toEqual([false, true])
     })
 
     it("Rejects with a 400 the bodies that are not UTF-8 and accepts the ones that are", () => {
