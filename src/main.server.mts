@@ -34,6 +34,9 @@ try {
         process.exit(1)
     }
 
+    const { getGlobalDotEnvInstance } = await import('@server/utils/DotEnvManager.server.mjs')
+    let dotenv = await getGlobalDotEnvInstance()
+
     // mostrar logs solo si está permitido
     await DatabaseController.updateShowLogsFromEnvVar()
     // ya no es necesario sincronizar, hay que hacerlo vía updates @see src\server\database\versionFixes.server.mts
@@ -62,7 +65,15 @@ try {
     await SessionController.init()
 
     const { HttpController } = await import('@server/http/HttpController.server.mjs')
-    await HttpController.init()
+    if (await dotenv.getBoolean('USE_HTTPS')) {
+        // el certificado de Let's Encrypt, y el servidor HTTPS con él
+        const { AcmeController } = await import('@server/acme/AcmeController.server.mjs')
+        await AcmeController.init()
+        await HttpController.init(AcmeController.read())
+        AcmeController.startRenewal((certificate) => HttpController.setCertificate(certificate))
+    } else {
+        await HttpController.init()
+    }
 
     Logger.success(`Servidor Desplegado!`)
 } catch (error) {
