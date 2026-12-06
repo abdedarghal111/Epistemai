@@ -22,6 +22,11 @@ export const BACKUP_LOCAL_DATA_PATH = resolve(LOCAL_DATA_PATH, 'backup')
 
 export const TEST_FILES_DIR_PATH = resolve(TEST_PATH, 'testFiles')
 
+// la web compilada por Astro (pnpm run build), es lo único que se sirve al público
+export const FRONTEND_DIST_PATH = resolve(ROOT_PATH, 'dist', 'frontend')
+// página interna que se sirve en las rutas que no existen, nunca por su url
+export const NOT_FOUND_PAGE_FILE_PATH = resolve(FRONTEND_DIST_PATH, '404.html')
+
 // claves para firmar las sesiones de usuario (JSON Web Tokens)
 export const SESSIONS_FOLDER_PATH = resolve(LOCAL_DATA_PATH, 'sessions')
 export const JWT_PRIVATE_KEY_FILE_PATH = resolve(SESSIONS_FOLDER_PATH, 'private.key')
