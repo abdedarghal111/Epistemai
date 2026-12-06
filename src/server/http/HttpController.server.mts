@@ -14,6 +14,7 @@ import { FRONTEND_DIST_PATH, NOT_FOUND_PAGE_FILE_PATH } from '@server/core/paths
 import { SessionController } from '@server/auth/SessionController.server.mjs'
 import { HttpRequest } from '@server/http/HttpRequest.server.mjs'
 import { Logger } from '@server/core/Logger.server.mjs'
+import { RequestQueue } from '@server/core/RequestQueue.server.mjs'
 import { ModelError } from '@server/database/ModelError.server.mjs'
 import { getGlobalDotEnvInstance } from '@server/utils/DotEnvManager.server.mjs'
 import type { Controller, ControllerResponse } from '@server/http/Controller.server.mjs'
@@ -314,12 +315,13 @@ export class HttpController {
     }
 
     /**
-     * Controladores: cada petición a una url de ROUTES, con el cuerpo ya recibido, carga su sesión (si no se ha cargado
-     * ya), la atiende una instancia nueva de su controlador y se envía lo que este responda
+     * Controladores: cada petición a una url de ROUTES, con el cuerpo ya recibido, espera su turno en la cola (@see
+     * RequestQueue), carga su sesión (si no se ha cargado ya), la atiende una instancia nueva de su controlador y se
+     * envía lo que este responda
      */
     static setupControllers() {
         for (const [url, RouteController] of Object.entries(ROUTES)) {
-            HttpController.app.all(url, async (req: Request) => {
+            HttpController.app.all(url, RequestQueue.middleware, async (req: Request) => {
                 let request = req.httpRequest
                 if (request.user === null) {
                     await SessionController.load(request)
