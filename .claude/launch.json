@@ -1,0 +1,18 @@
+{
+    "version": "0.0.1",
+    "configurations": [
+        {
+            "name": "dev",
+            "runtimeExecutable": "pnpm",
+            "runtimeArgs": ["run", "dev"],
+            "port": 5499,
+            "url": "http://127.0.0.1:5499"
+        },
+        {
+            "name": "prod",
+            "runtimeExecutable": "env",
+            "runtimeArgs": ["NODE_ENV=production", "node", "--enable-source-maps", "dist/backend/main.server.mjs"],
+            "port": 5431
+        }
+    ]
+}
