@@ -30,7 +30,7 @@ pnpm run dev         # http://localhost:5431
 ## Portal
 
 - Login: `/login`. El resto de páginas solo se sirven con sesión; sin ella, llevan al login.
-- Roles: `admin` (gestiona además los usuarios) y `team`.
+- Roles: `admin` (lo hace todo, también gestionar los usuarios), `editor` (crea y cambia, pero no borra) y `visitor` (solo consulta). Los usuarios se crean desde la terminal (`pnpm run terminal`).
 - Las sesiones están en memoria: al reiniciar el servidor se cierran todas.
 
 ## Producción
