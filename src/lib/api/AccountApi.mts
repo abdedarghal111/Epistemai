@@ -3,14 +3,42 @@
  * de su contraseña (@see /src/web/routes/api/account/route.server.mts y /src/web/components/Account.svelte).
  */
 
-/** Los roles: `admin` gestiona además los usuarios; `team` usa el resto del portal. */
-export const ROLES = ['admin', 'team'] as const
+/**
+ * Los roles: `admin` lo hace todo, también gestionar los usuarios; `editor` crea y cambia, pero no borra; `visitor`
+ * solo consulta.
+ */
+export const ROLES = ['admin', 'editor', 'visitor'] as const
 
 /** El rol de un usuario. */
 export type Role = typeof ROLES[number]
 
 /** El nombre de cada rol en la web. */
-export const ROLE_NAMES: Record<Role, string> = { admin: 'Administración', team: 'Equipo' }
+export const ROLE_NAMES: Record<Role, string> = { admin: 'Administración', editor: 'Edición', visitor: 'Lectura' }
+
+/** Lo que puede hacer cada rol, en la web. */
+export const ROLE_DESCRIPTIONS: Record<Role, string> = {
+    admin: 'Lo hace todo: también borra y gestiona los usuarios.',
+    editor: 'Crea y cambia, pero no borra.',
+    visitor: 'Solo consulta.',
+}
+
+/**
+ * Si un rol puede crear y cambiar
+ *
+ * @param role - El rol
+ */
+export function canEdit(role: Role): boolean {
+    return role !== 'visitor'
+}
+
+/**
+ * Si un rol puede borrar
+ *
+ * @param role - El rol
+ */
+export function canDelete(role: Role): boolean {
+    return role === 'admin'
+}
 
 /**
  * Las iniciales de un usuario: los dos primeros caracteres de su nombre (enteros, aunque sean emojis), en mayúsculas

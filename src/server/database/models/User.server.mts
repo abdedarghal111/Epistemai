@@ -31,7 +31,7 @@ export class User extends BaseModel {
             role: {
                 type: DataTypes.STRING(20),
                 allowNull: false,
-                defaultValue: 'team',
+                defaultValue: 'visitor',
                 validate: { isIn: [ROLES] }
             }
         }
