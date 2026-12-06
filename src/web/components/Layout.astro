@@ -1,0 +1,90 @@
+---
+/**
+ * Estructura común de las páginas del portal: el documento HTML con su <head> (título, icono y CSS global), la
+ * cabecera con el logo (que lleva al inicio), la navegación y el contenido. La navegación tiene las mismas
+ * secciones en el escritorio (enlaces bajo la cabecera) y en el teléfono (una barra fija abajo).
+ *
+ * Uso:  <Layout title="Documentos">contenido</Layout>
+ *       <Layout title="Iniciar sesión" sinCabecera>contenido</Layout>  (solo el contenido)
+ *
+ * Todas las páginas llevan noindex.
+ */
+import Icon, { type IconName } from '@components/Icon.svelte'
+import Logo from '@components/Logo.astro'
+import { HOME_URL } from '@lib/api/HomeApi.mts'
+import '@src/web/styles/global.css'
+
+interface Props {
+    title: string
+    // sin cabecera ni navegación
+    sinCabecera?: boolean
+}
+
+const { title, sinCabecera = false } = Astro.props
+
+/** Una sección de la navegación: su url, su nombre, su icono y si solo la ven los admins. */
+interface Seccion {
+    href: string
+    label: string
+    icono: IconName
+    soloAdmin?: boolean
+}
+
+/** Las secciones de la navegación, en orden. */
+const secciones: Seccion[] = [
+    { href: HOME_URL, label: 'Documentos', icono: 'book' },
+]
+
+const actual = Astro.url.pathname.replace(/\.html$/, '')
+---
+
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>{`${title} — ${__APP_NAME__}`}</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#F6F1E7">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+    {sinCabecera ? <slot /> : (
+        <>
+            <header class="border-b border-borde bg-hoja">
+                <div class="mx-auto flex max-w-portal flex-wrap items-center justify-between gap-4 px-4 py-3 md:px-8">
+                    <a href={HOME_URL} aria-label="Inicio">
+                        <Logo />
+                    </a>
+                </div>
+                <nav class="mx-auto hidden max-w-portal gap-6 px-8 md:flex" aria-label="Secciones">
+                    {secciones.map(seccion => (
+                        <a href={seccion.href} aria-current={seccion.href === actual ? 'page' : undefined}
+                            class:list={['-mb-px border-b-2 py-2.5 text-sm font-medium', seccion.soloAdmin && 'hidden in-data-[rol=admin]:block', seccion.href === actual ? 'border-acento text-acento' : 'border-transparent text-apagado hover:text-tinta']}>
+                            {seccion.label}
+                        </a>
+                    ))}
+                </nav>
+            </header>
+
+            <main class="mx-auto flex max-w-portal flex-col gap-4 px-4 pt-4 pb-28 md:gap-6 md:px-8 md:pt-6 md:pb-14">
+                <slot />
+            </main>
+
+            <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-borde bg-hoja pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Secciones">
+                <div class="grid auto-cols-fr grid-flow-col">
+                    {secciones.map(seccion => (
+                        <a href={seccion.href} aria-current={seccion.href === actual ? 'page' : undefined}
+                            class:list={['min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold', seccion.soloAdmin ? 'hidden in-data-[rol=admin]:flex' : 'flex', seccion.href === actual ? 'text-acento' : 'text-apagado']}>
+                            <span class:list={['flex h-7 w-11 items-center justify-center rounded-full', seccion.href === actual && 'bg-acento-suave']}>
+                                <Icon name={seccion.icono} />
+                            </span>
+                            {seccion.label}
+                        </a>
+                    ))}
+                </div>
+            </nav>
+        </>
+    )}
+</body>
+</html>
