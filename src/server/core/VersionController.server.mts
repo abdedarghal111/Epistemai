@@ -7,7 +7,7 @@ import versionFixesServer from "@server/database/versionFixes.server.mjs"
 import { ServerConfig } from "@server/core/ServerConfig.server.mjs"
 import { Logger } from "@server/core/Logger.server.mjs"
 import { cpSync, existsSync, glob, globSync, mkdirSync, rmSync } from "fs"
-import { BACKUP_LOCAL_DATA_PATH, LOCAL_DATA_PATH } from "@server/core/paths.server.mjs"
+import { BACKUP_LOCAL_DATA_PATH, LOCAL_DATA_PATH, UPLOADS_FOLDER_NAME } from "@server/core/paths.server.mjs"
 import { basename, resolve } from "path"
 
 type VersionTuple = [number, number, number]
@@ -16,7 +16,7 @@ type VersionTuple = [number, number, number]
 const VERSION = __VERSION__
 
 /** Lo que hay en local_data y no entra en las copias de seguridad ni se restaura desde ellas. */
-export const NOT_COPIED = ['backup']
+export const NOT_COPIED = ['backup', UPLOADS_FOLDER_NAME]
 
 /**
  * Clase controladora de versiones

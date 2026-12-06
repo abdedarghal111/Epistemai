@@ -40,4 +40,8 @@ export const ACME_ACCOUNT_KEY_FILE_PATH = resolve(HTTPS_FOLDER_PATH, 'account.ke
 
 export const ENV_FILE_PATH = resolve(LOCAL_DATA_PATH, '.env')
 export const STORAGE_DB_FILE_PATH = resolve(LOCAL_DATA_PATH, 'storage.sqlite')
+// los archivos subidos, en una carpeta por mes (AAAA-MM) y cada uno con su clave aleatoria por nombre; las copias de
+// seguridad no la incluyen
+export const UPLOADS_FOLDER_NAME = 'uploads'
+export const UPLOADS_FOLDER_PATH = resolve(LOCAL_DATA_PATH, UPLOADS_FOLDER_NAME)
 export const SERVER_CONFIG_FILE_PATH = resolve(LOCAL_DATA_PATH, 'server.config.json')

@@ -8,6 +8,9 @@ import { Logger } from "@server/core/Logger.server.mjs"
 import { getGlobalDotEnvInstance } from "@server/utils/DotEnvManager.server.mjs"
 import type { BaseModel } from "@server/database/BaseModel.server.mjs"
 import { User } from "@server/database/models/User.server.mjs"
+import { StoredFile } from "@server/database/models/StoredFile.server.mjs"
+import { FileAccess } from "@server/database/models/FileAccess.server.mjs"
+import { FileLink } from "@server/database/models/FileLink.server.mjs"
 import { ErrorLog } from "@server/database/models/ErrorLog.server.mjs"
 
 /**
@@ -15,6 +18,9 @@ import { ErrorLog } from "@server/database/models/ErrorLog.server.mjs"
  */
 const MODELS: (typeof BaseModel)[] = [
     User,
+    StoredFile,
+    FileAccess,
+    FileLink,
     ErrorLog,
 ]
 
