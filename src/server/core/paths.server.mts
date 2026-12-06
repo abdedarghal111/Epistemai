@@ -22,6 +22,11 @@ export const BACKUP_LOCAL_DATA_PATH = resolve(LOCAL_DATA_PATH, 'backup')
 
 export const TEST_FILES_DIR_PATH = resolve(TEST_PATH, 'testFiles')
 
+// claves para firmar las sesiones de usuario (JSON Web Tokens)
+export const SESSIONS_FOLDER_PATH = resolve(LOCAL_DATA_PATH, 'sessions')
+export const JWT_PRIVATE_KEY_FILE_PATH = resolve(SESSIONS_FOLDER_PATH, 'private.key')
+export const JWT_PUBLIC_KEY_FILE_PATH = resolve(SESSIONS_FOLDER_PATH, 'public.key')
+
 export const ENV_FILE_PATH = resolve(LOCAL_DATA_PATH, '.env')
 export const STORAGE_DB_FILE_PATH = resolve(LOCAL_DATA_PATH, 'storage.sqlite')
 export const SERVER_CONFIG_FILE_PATH = resolve(LOCAL_DATA_PATH, 'server.config.json')
