@@ -1,0 +1,21 @@
+---
+/**
+ * Aprobación del acceso de la IA al portal, en AI_AUTHORIZE_URL (@see /src/lib/api/AiApi.mts): la tarjeta del inicio
+ * de sesión con su parte interactiva (@see AiAuthorize.svelte).
+ */
+import Layout from '@components/Layout.astro'
+import Logo from '@components/Logo.astro'
+import AiAuthorize from '@components/AiAuthorize.svelte'
+---
+
+<Layout title="Conectar Claude" sinCabecera>
+    <div class="cuadricula flex min-h-screen flex-col">
+        <main class="flex grow items-center justify-center px-4 py-12">
+            <div class="flex w-full max-w-[400px] flex-col gap-7 rounded-xl border border-borde bg-hoja px-6 py-8 md:px-9 md:py-10">
+                <span class="self-center"><Logo grande /></span>
+                <AiAuthorize client:load />
+            </div>
+        </main>
+        <footer class="p-5 text-center text-xs text-apagado">Epistemai · conocimiento comprobado</footer>
+    </div>
+</Layout>

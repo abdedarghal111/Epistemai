@@ -22,7 +22,19 @@ import { AccountController } from '@routes/api/account/route.server.mjs'
 import { UsersController } from '@routes/api/users/route.server.mjs'
 import { UserPasswordController } from '@routes/api/users/password/route.server.mjs'
 import { ErrorsController } from '@routes/api/errors/route.server.mjs'
+import { AiAuthorizePage } from '@routes/oauth/route.server.mjs'
+import { AiAuthorizeController } from '@routes/api/oauth/route.server.mjs'
+import { AiTokenController } from '@routes/oauth/token/route.server.mjs'
+import { AiResourceMetadataController } from '@routes/well-known/oauth-protected-resource/route.server.mjs'
+import { AiServerMetadataController } from '@routes/well-known/oauth-authorization-server/route.server.mjs'
 import { LOGIN_API_URL, LOGIN_URL, LOGOUT_API_URL } from '@lib/api/LoginApi.mjs'
+import {
+    AI_AUTHORIZE_API_URL,
+    AI_AUTHORIZE_URL,
+    AI_RESOURCE_METADATA_URL,
+    AI_SERVER_METADATA_URL,
+    AI_TOKEN_URL,
+} from '@lib/api/AiApi.mjs'
 import { ACCOUNT_API_URL } from '@lib/api/AccountApi.mjs'
 import { HOME_URL } from '@lib/api/HomeApi.mjs'
 import { USER_PASSWORD_API_URL, USERS_API_URL, USERS_URL } from '@lib/api/UsersApi.mjs'
@@ -57,5 +69,14 @@ const API: Record<string, typeof Controller> = {
     [ERRORS_API_URL]: ErrorsController,
 }
 
+/** El conector de la IA (el servidor MCP, su autorización OAuth y sus propuestas): url -> controlador. */
+const AI: Record<string, typeof Controller> = {
+    [AI_AUTHORIZE_URL]: AiAuthorizePage,
+    [AI_AUTHORIZE_API_URL]: AiAuthorizeController,
+    [AI_TOKEN_URL]: AiTokenController,
+    [AI_RESOURCE_METADATA_URL]: AiResourceMetadataController,
+    [AI_SERVER_METADATA_URL]: AiServerMetadataController,
+}
+
 /** Todas las rutas que se sirven: url -> controlador. */
-export const ROUTES: Record<string, typeof Controller> = { ...PAGES, ...PUBLIC, ...API }
+export const ROUTES: Record<string, typeof Controller> = { ...PAGES, ...PUBLIC, ...API, ...AI }

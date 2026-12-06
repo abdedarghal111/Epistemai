@@ -12,6 +12,7 @@ import { User } from "@server/database/models/User.server.mjs"
 import { callController } from "@server/http/callController.server.mjs"
 import { LOGIN_URL } from "@lib/api/LoginApi.mjs"
 import { HOME_URL } from "@lib/api/HomeApi.mjs"
+import { AI_AUTHORIZE_URL } from "@lib/api/AiApi.mjs"
 import { USERS_API_URL, USERS_URL } from "@lib/api/UsersApi.mjs"
 import { ERRORS_API_URL, ERRORS_URL } from "@lib/api/ErrorsApi.mjs"
 import { FILE_DOWNLOAD_API_URL, FILE_LINKS_API_URL, FILES_API_URL, PUBLIC_FILE_URL } from "@lib/api/FilesApi.mjs"
@@ -20,8 +21,8 @@ describe("Routes tests", () => {
     let editor = { role: 'editor' } as User
     let admin = { role: 'admin' } as User
 
-    it("Serves every page only with a session, except the login", () => {
-        let withoutSession = [LOGIN_URL]
+    it("Serves every page only with a session, except the login and the pages of the AI", () => {
+        let withoutSession = [LOGIN_URL, AI_AUTHORIZE_URL]
         for (const [url, route] of Object.entries(ROUTES)) {
             if (route.prototype instanceof PageController && !withoutSession.includes(url)) {
                 expect(route.admits(null)).withContext(url).toBeFalse()
