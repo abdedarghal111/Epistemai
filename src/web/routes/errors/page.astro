@@ -1,0 +1,12 @@
+---
+/**
+ * Errores: el registro de los errores del servidor, con el visto de cada uno; solo para admin
+ * (@see /src/web/components/Errors.svelte).
+ */
+import Layout from '@components/Layout.astro'
+import Errors from '@components/Errors.svelte'
+---
+
+<Layout title="Errores">
+    <Errors client:load />
+</Layout>

@@ -11,6 +11,7 @@ import { callController } from "@server/http/callController.server.mjs"
 import { LOGIN_URL } from "@lib/api/LoginApi.mjs"
 import { HOME_URL } from "@lib/api/HomeApi.mjs"
 import { USERS_API_URL, USERS_URL } from "@lib/api/UsersApi.mjs"
+import { ERRORS_API_URL, ERRORS_URL } from "@lib/api/ErrorsApi.mjs"
 
 describe("Routes tests", () => {
     let editor = { role: 'editor' } as User
@@ -35,8 +36,8 @@ describe("Routes tests", () => {
         expect(await callController(ROUTES[LOGIN_URL]!, { method: 'GET', user: editor })).toEqual({ kind: 'redirect', url: HOME_URL })
     })
 
-    it("Serves the users page and api only to admins", () => {
-        for (const url of [USERS_URL, USERS_API_URL]) {
+    it("Serves the users and errors pages and apis only to admins", () => {
+        for (const url of [USERS_URL, USERS_API_URL, ERRORS_URL, ERRORS_API_URL]) {
             expect(ROUTES[url]!.admits(editor)).withContext(url).toBeFalse()
             expect(ROUTES[url]!.admits(admin)).withContext(url).toBeTrue()
         }

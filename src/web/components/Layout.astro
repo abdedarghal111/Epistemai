@@ -15,6 +15,7 @@ import Icon, { type IconName } from '@components/Icon.svelte'
 import Logo from '@components/Logo.astro'
 import { HOME_URL } from '@lib/api/HomeApi.mts'
 import { USERS_URL } from '@lib/api/UsersApi.mts'
+import { ERRORS_URL } from '@lib/api/ErrorsApi.mts'
 import '@src/web/styles/global.css'
 
 interface Props {
@@ -37,6 +38,7 @@ interface Seccion {
 const secciones: Seccion[] = [
     { href: HOME_URL, label: 'Documentos', icono: 'book' },
     { href: USERS_URL, label: 'Usuarios', icono: 'users', soloAdmin: true },
+    { href: ERRORS_URL, label: 'Errores', icono: 'warning', soloAdmin: true },
 ]
 
 const actual = Astro.url.pathname.replace(/\.html$/, '')
