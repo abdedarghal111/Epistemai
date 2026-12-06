@@ -1,0 +1,142 @@
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss';
+
+/* fuente servida desde la propia web (src/web/public/fonts) */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+/* colores, fuentes, esquinas y ancho del portal (generan utilidades: bg-papel, text-tinta, border-borde, max-w-portal...) */
+@theme {
+    --color-papel: #F6F1E7;
+    --color-hoja: #FFFDF8;
+    --color-hueco: #EFE8DA;
+    --color-tinta: #2A2620;
+    --color-apagado: #6D665A;
+    --color-borde: #E3DACA;
+    --color-borde-fuerte: #CFC3AE;
+    --color-acento: #2F5D46;
+    --color-acento-suave: #E3EEE6;
+    --color-foco: #C9DDD0;
+    --color-pruebas: #7A5410;
+    --color-pruebas-suave: #F6EBD6;
+    --color-alerta: #9A3B2A;
+    --color-alerta-suave: #F7E6E0;
+    --color-info: #2D4E7A;
+    --color-info-suave: #E6ECF5;
+
+    --font-sans: 'Inter', Arial, sans-serif;
+    --font-mono: ui-monospace, Consolas, monospace;
+
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 4px;
+    --radius-xl: 8px;
+
+    --container-portal: 1360px;
+}
+
+@layer base {
+    /* las palabras que no caben en su caja se parten por cualquier letra */
+    body {
+        @apply bg-papel font-sans leading-normal text-tinta wrap-anywhere;
+    }
+
+    /* los campos no ensanchan su caja por lo largo de su texto o de sus opciones */
+    input, select, textarea {
+        @apply max-w-full;
+    }
+
+    /* en el teléfono, el texto de los campos no baja de 16px */
+    @media (width < 48rem) {
+        input, select, textarea {
+            font-size: 1rem !important;
+        }
+    }
+}
+
+/* piezas que comparten muchas pantallas (sus clases de Tailwind en el marcado las ajustan) */
+@layer components {
+    /* campo de un formulario: input, select o textarea */
+    .campo {
+        @apply rounded-md border border-borde-fuerte bg-hoja px-3.5 py-2.5 outline-none focus:border-acento focus:ring-3 focus:ring-foco;
+    }
+
+    /* campo con su unidad al lado («g», «€»…): una label con el input sin borde y la unidad dentro */
+    .campo-con-unidad {
+        @apply flex items-center gap-1.5 rounded-md border border-borde-fuerte bg-hoja px-3 whitespace-nowrap focus-within:border-acento focus-within:ring-3 focus-within:ring-foco;
+    }
+
+    /* botón principal */
+    .boton {
+        @apply min-h-11 rounded-md bg-acento px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-60 md:min-h-0;
+    }
+
+    /* botón secundario */
+    .boton-secundario {
+        @apply min-h-11 rounded-md border border-borde-fuerte bg-hoja px-4 py-2.5 text-sm font-semibold hover:border-apagado disabled:opacity-60 md:min-h-0;
+    }
+
+    /* aviso de error o de alerta */
+    .aviso {
+        @apply rounded-sm bg-alerta-suave px-4 py-3 text-sm text-alerta;
+    }
+
+    /* tarjeta de papel blanco con borde */
+    .tarjeta {
+        @apply rounded-lg border border-borde bg-hoja;
+    }
+
+    /* pastilla de un estado o una etiqueta, en una sola línea, sin encogerse junto a otros textos y cortada con «…» si no
+       cabe en su caja: el color (fondo suave y texto) va en sus clases */
+    .pastilla {
+        @apply inline-block max-w-full shrink-0 truncate rounded-full px-2.5 py-0.5 align-middle text-xs font-semibold;
+    }
+
+    /* hueco de trazo discontinuo para añadir algo («Nuevo documento», «Añadir foto»…) */
+    .hueco {
+        @apply rounded-md border border-dashed border-borde-fuerte text-sm font-semibold text-apagado hover:border-acento hover:text-acento focus-within:border-acento;
+    }
+}
+
+@layer utilities {
+    /* rótulo de campos, columnas y cifras */
+    .etiqueta {
+        @apply font-mono text-xs tracking-[.06em] text-apagado uppercase;
+    }
+
+    /* en el teléfono, amplía la zona que se puede pulsar a 44×44px como mínimo sin cambiar el aspecto */
+    .toque {
+        position: relative;
+    }
+
+    @media (width < 48rem) {
+        .toque::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            min-width: 2.75rem;
+            min-height: 2.75rem;
+            transform: translate(-50%, -50%);
+        }
+    }
+
+    /* medidas, importes, cantidades y códigos con números del mismo ancho */
+    .cifra {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* cuadrícula suave de una hoja de cuaderno */
+    .cuadricula {
+        background-image: linear-gradient(#ECE4D5 1px, transparent 1px), linear-gradient(90deg, #ECE4D5 1px, transparent 1px);
+        background-size: 24px 24px;
+    }
+}

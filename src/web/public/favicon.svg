@@ -1,0 +1,13 @@
+<!-- Favicon de Epistemai: un grafo de seis nodos enlazados. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+    <rect width="32" height="32" rx="6" fill="#F6F1E7"/>
+    <path fill="none" stroke="#2F5D46" stroke-width="1.1" stroke-linecap="round" d="M12.7 5.2L5 15.4L13.4 26.9L27 19.6L25.5 7.1L5 15.4M12.7 5.2L16.3 15.5L25.5 7.1M12.7 5.2L27 19.6M16.3 15.5L13.4 26.9"/>
+    <g fill="#2F5D46">
+        <circle cx="12.7" cy="5.2" r="2"/>
+        <circle cx="25.5" cy="7.1" r="2"/>
+        <circle cx="5" cy="15.4" r="2"/>
+        <circle cx="16.3" cy="15.5" r="2"/>
+        <circle cx="27" cy="19.6" r="2"/>
+        <circle cx="13.4" cy="26.9" r="2"/>
+    </g>
+</svg>
