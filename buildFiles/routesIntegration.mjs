@@ -1,6 +1,6 @@
 /**
  * Integración de Astro: añade como página cada page.astro de src/web/routes, con la url de su carpeta
- * (src/web/routes/files/page.astro -> /files, src/web/routes/[login]/page.astro -> /[login])
+ * (src/web/routes/files/page.astro -> /files, src/web/routes/login/page.astro -> /login)
  *
  * Astro genera todas; el servidor solo sirve las del registro de rutas (@see /src/web/routes.server.mts).
  */

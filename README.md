@@ -29,7 +29,7 @@ pnpm run dev         # http://localhost:5431
 
 ## Portal
 
-- Login: `/<LOGIN_HASH>`, la constante de `src/lib/api/LoginApi.mts`. El resto de páginas solo se sirven con sesión.
+- Login: `/login`. El resto de páginas solo se sirven con sesión; sin ella, llevan al login.
 - Roles: `admin` (gestiona además los usuarios) y `team`.
 - Las sesiones están en memoria: al reiniciar el servidor se cierran todas.
 

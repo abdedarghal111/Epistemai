@@ -1,0 +1,78 @@
+---
+/**
+ * Inicio de sesión del portal, en LOGIN_URL (@see /src/lib/api/LoginApi.mts)
+ *
+ * El formulario envía las credenciales a LOGIN_API_URL (@see /src/web/routes/api/login/route.server.mts) y, si son
+ * correctas, va a la url que devuelve el servidor.
+ */
+import Layout from '@components/Layout.astro'
+import Logo from '@components/Logo.astro'
+---
+
+<Layout title="Iniciar sesión" sinCabecera>
+    <div class="cuadricula flex min-h-screen flex-col">
+        <main class="flex grow items-center justify-center px-4 py-12">
+            <div class="flex w-full max-w-[400px] flex-col gap-7 rounded-xl border border-borde bg-hoja px-6 py-8 md:px-9 md:py-10">
+                <span class="self-center"><Logo grande /></span>
+                <div class="flex flex-col gap-1.5 text-center">
+                    <h1 class="text-[22px] font-bold tracking-[-0.01em]">Iniciar sesión</h1>
+                    <p class="text-sm text-apagado">Portal privado del equipo</p>
+                </div>
+
+                <form id="login" class="flex flex-col gap-4">
+                    <label class="flex flex-col gap-1.5">
+                        <span class="etiqueta">Usuario</span>
+                        <input class="campo py-3" name="username" autocomplete="username" required>
+                    </label>
+                    <label class="flex flex-col gap-1.5">
+                        <span class="etiqueta">Contraseña</span>
+                        <input class="campo py-3" name="password" type="password" autocomplete="current-password" required>
+                    </label>
+                    <p id="error" class="hidden rounded-sm bg-alerta-suave px-3 py-2.5 text-[13px] text-alerta" role="alert"></p>
+                    <button class="mt-1 boton py-3.5 text-base font-bold disabled:cursor-wait" type="submit">Entrar</button>
+                </form>
+            </div>
+        </main>
+        <footer class="p-5 text-center text-xs text-apagado">Epistemai · conocimiento comprobado</footer>
+    </div>
+</Layout>
+
+<script>
+    import { LOGIN_API_URL, type POSTLoginType } from '@lib/api/LoginApi.mts'
+
+    const form = document.getElementById('login') as HTMLFormElement
+    const error = document.getElementById('error') as HTMLParagraphElement
+    const boton = form.querySelector('button') as HTMLButtonElement
+
+    /**
+     * Muestra un error debajo del formulario
+     */
+    function mostrarError(mensaje: string) {
+        error.textContent = mensaje
+        error.classList.remove('hidden')
+    }
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault()
+        boton.disabled = true
+        error.classList.add('hidden')
+        try {
+            const datos = new FormData(form)
+            const envio: POSTLoginType.client = { username: String(datos.get('username')), password: String(datos.get('password')) }
+            const respuesta = await fetch(LOGIN_API_URL, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                body: JSON.stringify(envio),
+            })
+            const cuerpo: Partial<POSTLoginType.server> = await respuesta.json().catch(() => ({}))
+            if (respuesta.ok && typeof cuerpo.url === 'string') {
+                location.href = cuerpo.url
+                return
+            }
+            mostrarError(cuerpo.message ?? 'No se ha podido iniciar sesión')
+        } catch {
+            mostrarError('No se ha podido conectar con el servidor')
+        }
+        boton.disabled = false
+    })
+</script>

@@ -7,11 +7,23 @@
  */
 import type { Controller } from '@server/http/Controller.server.mjs'
 import { RootPage } from '@routes/route.server.mjs'
+import { LoginPage } from '@routes/login/route.server.mjs'
+import { HomePage } from '@routes/home/route.server.mjs'
+import { LoginController } from '@routes/api/login/route.server.mjs'
+import { LOGIN_API_URL, LOGIN_URL } from '@lib/api/LoginApi.mjs'
+import { HOME_URL } from '@lib/api/HomeApi.mjs'
 
 /** Las páginas: url -> controlador. */
 const PAGES: Record<string, typeof Controller> = {
     '/': RootPage,
+    [LOGIN_URL]: LoginPage,
+    [HOME_URL]: HomePage,
+}
+
+/** La API: url -> controlador. */
+const API: Record<string, typeof Controller> = {
+    [LOGIN_API_URL]: LoginController,
 }
 
 /** Todas las rutas que se sirven: url -> controlador. */
-export const ROUTES: Record<string, typeof Controller> = { ...PAGES }
+export const ROUTES: Record<string, typeof Controller> = { ...PAGES, ...API }

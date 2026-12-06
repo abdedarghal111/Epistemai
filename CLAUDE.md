@@ -1,6 +1,6 @@
 # Epistemai
 
-Portal privado de conocimiento comprobado: documentos en Markdown (título, resumen, etiquetas, tipo, estado y adjuntos), la biblioteca de archivos, los usuarios y el conector con Claude, que consulta los documentos y propone cambios en una cola que se acepta o se rechaza. La web está hecha con Astro y la sirve un mini servidor express. Se entra por una url secreta (un hash) con usuario y contraseña.
+Portal privado de conocimiento comprobado: documentos en Markdown (título, resumen, etiquetas, tipo, estado y adjuntos), la biblioteca de archivos, los usuarios y el conector con Claude, que consulta los documentos y propone cambios en una cola que se acepta o se rechaza. La web está hecha con Astro y la sirve un mini servidor express. Se entra por `/login` con usuario y contraseña.
 
 - Astro (estático) + Svelte 5 (runes) + TypeScript + Tailwind 4 para la web (`astro.config.mjs`), y express 5 + sequelize 6 (sqlite) para el servidor, compilado con esbuild (`buildFiles/backend.mjs`). Solo lleva JS lo que tiene `client:*` y los `<script>` de las páginas.
 - Organización de `src/`:
