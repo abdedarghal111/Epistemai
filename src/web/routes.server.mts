@@ -27,6 +27,7 @@ import { AiAuthorizeController } from '@routes/api/oauth/route.server.mjs'
 import { AiTokenController } from '@routes/oauth/token/route.server.mjs'
 import { AiProposalPage } from '@routes/proposal/route.server.mjs'
 import { AiProposalController } from '@routes/api/proposal/route.server.mjs'
+import { AiUploadController } from '@routes/api/upload/route.server.mjs'
 import { AiMcpController } from '@routes/mcp/route.server.mjs'
 import { AiResourceMetadataController } from '@routes/well-known/oauth-protected-resource/route.server.mjs'
 import { AiServerMetadataController } from '@routes/well-known/oauth-authorization-server/route.server.mjs'
@@ -36,6 +37,7 @@ import {
     AI_AUTHORIZE_URL,
     AI_MCP_URL,
     AI_PROPOSAL_API_URL,
+    AI_UPLOAD_API_URL,
     AI_PROPOSAL_URL,
     AI_RESOURCE_METADATA_URL,
     AI_SERVER_METADATA_URL,
@@ -83,6 +85,7 @@ const AI: Record<string, typeof Controller> = {
     [AI_MCP_URL]: AiMcpController,
     [AI_PROPOSAL_URL]: AiProposalPage,
     [AI_PROPOSAL_API_URL]: AiProposalController,
+    [AI_UPLOAD_API_URL]: AiUploadController,
     [AI_RESOURCE_METADATA_URL]: AiResourceMetadataController,
     [AI_SERVER_METADATA_URL]: AiServerMetadataController,
 }

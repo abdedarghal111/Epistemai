@@ -9,10 +9,12 @@ import { PageController } from "@server/http/PageController.server.mjs"
 import { UploadController } from "@server/http/UploadController.server.mjs"
 import type { HttpRequest } from "@server/http/HttpRequest.server.mjs"
 import { User } from "@server/database/models/User.server.mjs"
+import { AiAuth } from "@server/ai/AiAuth.server.mjs"
+import { AiUploads } from "@server/ai/AiUploads.server.mjs"
 import { callController } from "@server/http/callController.server.mjs"
 import { LOGIN_URL } from "@lib/api/LoginApi.mjs"
 import { HOME_URL } from "@lib/api/HomeApi.mjs"
-import { AI_AUTHORIZE_URL, AI_PROPOSAL_URL } from "@lib/api/AiApi.mjs"
+import { AI_AUTHORIZE_URL, AI_PROPOSAL_URL, AI_UPLOAD_API_URL } from "@lib/api/AiApi.mjs"
 import { USERS_API_URL, USERS_URL } from "@lib/api/UsersApi.mjs"
 import { ERRORS_API_URL, ERRORS_URL } from "@lib/api/ErrorsApi.mjs"
 import { FILE_DOWNLOAD_API_URL, FILE_LINKS_API_URL, FILES_API_URL, PUBLIC_FILE_URL } from "@lib/api/FilesApi.mjs"
@@ -63,12 +65,21 @@ describe("Routes tests", () => {
         }
     })
 
-    it("Receives files only in the upload routes, and only with a session", () => {
+    it("Receives files only in the upload routes, and only with a session or with an unused upload link of the AI", () => {
         let uploads = Object.entries(ROUTES).filter(([, route]) => route.prototype instanceof UploadController).map(([url]) => url)
-        expect(uploads).toEqual([FILES_API_URL])
-        let request = (user: User | null) => ({ user, req: { query: {} } }) as unknown as HttpRequest
-        let route = ROUTES[FILES_API_URL] as typeof UploadController
-        expect([route.admitsUpload(request(null)), route.admitsUpload(request(editor))]).toEqual([false, true])
+        expect(uploads).toEqual(jasmine.arrayWithExactContents([FILES_API_URL, AI_UPLOAD_API_URL]))
+        let request = (user: User | null, id: string) => ({ user, req: { query: { id } } }) as unknown as HttpRequest
+        AiAuth.settings = { clientId: 'claude', clientSecret: 'secreto', origin: 'https://www.epistemai.test' }
+        let id = AiUploads.create(1, 'foto.png')!
+        for (const url of uploads.filter(url => url !== AI_UPLOAD_API_URL)) {
+            let route = ROUTES[url] as typeof UploadController
+            expect([route.admitsUpload(request(null, id)), route.admitsUpload(request(editor, ''))]).withContext(url).toEqual([false, true])
+        }
+        let ai = ROUTES[AI_UPLOAD_API_URL] as typeof UploadController
+        expect([ai.admitsUpload(request(null, id)), ai.admitsUpload(request(editor, 'otro')), ai.admitsUpload(request(null, ''))]).toEqual([true, false, false])
+        AiAuth.settings = null
+        expect(ai.admitsUpload(request(null, id))).toBeFalse()
+        AiUploads.uploads.clear()
     })
 
     it("Rejects with a 400 the bodies that are not UTF-8 and accepts the ones that are", () => {
