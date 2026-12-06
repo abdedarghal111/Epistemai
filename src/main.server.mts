@@ -64,6 +64,10 @@ try {
     // cargar las claves de las sesiones
     await SessionController.init()
 
+    const { AiAuth } = await import('@server/ai/AiAuth.server.mjs')
+    // cargar la configuración del conector de la IA
+    await AiAuth.init()
+
     const { HttpController } = await import('@server/http/HttpController.server.mjs')
     if (await dotenv.getBoolean('USE_HTTPS')) {
         // el certificado de Let's Encrypt, y el servidor HTTPS con él

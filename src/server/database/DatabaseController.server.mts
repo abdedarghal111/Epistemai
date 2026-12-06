@@ -12,6 +12,7 @@ import { StoredFile } from "@server/database/models/StoredFile.server.mjs"
 import { FileAccess } from "@server/database/models/FileAccess.server.mjs"
 import { FileLink } from "@server/database/models/FileLink.server.mjs"
 import { ErrorLog } from "@server/database/models/ErrorLog.server.mjs"
+import { AiGrant } from "@server/database/models/AiGrant.server.mjs"
 
 /**
  * Los modelos de la base de datos. Un modelo nuevo se añade aquí; si no, no tiene tabla.
@@ -22,6 +23,7 @@ const MODELS: (typeof BaseModel)[] = [
     FileAccess,
     FileLink,
     ErrorLog,
+    AiGrant,
 ]
 
 /**

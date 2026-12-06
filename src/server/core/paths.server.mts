@@ -45,3 +45,5 @@ export const STORAGE_DB_FILE_PATH = resolve(LOCAL_DATA_PATH, 'storage.sqlite')
 export const UPLOADS_FOLDER_NAME = 'uploads'
 export const UPLOADS_FOLDER_PATH = resolve(LOCAL_DATA_PATH, UPLOADS_FOLDER_NAME)
 export const SERVER_CONFIG_FILE_PATH = resolve(LOCAL_DATA_PATH, 'server.config.json')
+// el registro de lo que hace la IA, una línea JSON por evento
+export const AI_LOG_FILE_PATH = resolve(LOCAL_DATA_PATH, 'ai-log.jsonl')

@@ -10,6 +10,7 @@ import { User } from '@server/database/models/User.server.mjs'
 import type { HttpRequest } from '@server/http/HttpRequest.server.mjs'
 import { SendCookie } from '@server/auth/CookieParser.mjs'
 import { JWTController, MAX_SESSION_LIFETIME } from '@server/auth/JWTController.server.mjs'
+import { AiAuth } from '@server/ai/AiAuth.server.mjs'
 
 // la cookie de sesión y los días que dura en el navegador
 // (con el prefijo __Host-: Secure, Path=/ y sin Domain)
@@ -74,7 +75,7 @@ export class SessionController {
     }
 
     /**
-     * Cierra todas las sesiones de un usuario, salvo una si se indica
+     * Cierra todas las sesiones de un usuario, salvo una si se indica, y los accesos de la IA que aprobó
      *
      * @param userId - El id del usuario
      * @param exceptSessionId - El id de la sesión que se conserva
@@ -85,6 +86,7 @@ export class SessionController {
                 SessionController.sessions.delete(id)
             }
         }
+        AiAuth.endUserGrants(userId)
     }
 
     /**
