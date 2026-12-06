@@ -10,9 +10,11 @@ import { User } from "@server/database/models/User.server.mjs"
 import { callController } from "@server/http/callController.server.mjs"
 import { LOGIN_URL } from "@lib/api/LoginApi.mjs"
 import { HOME_URL } from "@lib/api/HomeApi.mjs"
+import { USERS_API_URL, USERS_URL } from "@lib/api/UsersApi.mjs"
 
 describe("Routes tests", () => {
     let editor = { role: 'editor' } as User
+    let admin = { role: 'admin' } as User
 
     it("Serves every page only with a session, except the login", () => {
         let withoutSession = [LOGIN_URL]
@@ -28,7 +30,16 @@ describe("Routes tests", () => {
 
     it("Takes to the login the pages that need a session, and from the login to the home with one", async () => {
         expect(await callController(ROUTES[HOME_URL]!, { method: 'GET' })).toEqual({ kind: 'redirect', url: LOGIN_URL })
+        expect(await callController(ROUTES[USERS_URL]!, { method: 'GET' })).toEqual({ kind: 'redirect', url: LOGIN_URL })
+        expect(await callController(ROUTES[USERS_URL]!, { method: 'GET', user: editor })).toEqual({ kind: 'notFound' })
         expect(await callController(ROUTES[LOGIN_URL]!, { method: 'GET', user: editor })).toEqual({ kind: 'redirect', url: HOME_URL })
+    })
+
+    it("Serves the users page and api only to admins", () => {
+        for (const url of [USERS_URL, USERS_API_URL]) {
+            expect(ROUTES[url]!.admits(editor)).withContext(url).toBeFalse()
+            expect(ROUTES[url]!.admits(admin)).withContext(url).toBeTrue()
+        }
     })
 
     it("Gives every page a view", () => {

@@ -1,0 +1,11 @@
+---
+/**
+ * Usuarios: quién entra en el portal y con qué rol; solo para admin (@see /src/web/components/Users.svelte).
+ */
+import Layout from '@components/Layout.astro'
+import Users from '@components/Users.svelte'
+---
+
+<Layout title="Usuarios">
+    <Users client:load />
+</Layout>

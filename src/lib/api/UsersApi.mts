@@ -55,15 +55,6 @@ export namespace GETUsersType {
     }
 }
 
-/** POST USERS_API_URL: crea un usuario con una contraseña aleatoria y lo devuelve con ella. */
-export namespace POSTUsersType {
-    export type client = UserFields
-    export interface server {
-        user: User
-        password: string
-    }
-}
-
 /** PATCH USERS_API_URL: cambia los campos enviados de un usuario y lo devuelve. */
 export namespace PATCHUsersType {
     export type client = Partial<UserFields> & { id: number }
@@ -91,26 +82,25 @@ export namespace POSTUserPasswordType {
 }
 
 /**
- * Valida los campos de un usuario que vienen en unos datos: solo los que lleva, o todos si es un usuario nuevo
+ * Valida los campos de un usuario que vienen en unos datos, solo los que lleva
  *
  * @param data - Los datos recibidos
- * @param isNew - Si son los de un usuario nuevo
  * @returns Los campos válidos (el nombre, sin espacios a los lados), o el mensaje del primer error
  */
-export function validateUser(data: unknown, isNew: boolean): { fields: Partial<UserFields> } | { error: string } {
+export function validateUser(data: unknown): { fields: Partial<UserFields> } | { error: string } {
     if (!isObject(data)) {
         return { error: 'Los datos del usuario no son válidos' }
     }
     let fields: Partial<UserFields> = {}
 
-    if (isNew || data.username !== undefined) {
+    if (data.username !== undefined) {
         let username = cleanUsername(data.username)
         if (username === null) {
             return { error: `El nombre de usuario tiene que tener entre ${MIN_USERNAME} y ${MAX_USERNAME} caracteres: letras sin tilde, números, . _ -` }
         }
         fields.username = username
     }
-    if (isNew || data.role !== undefined) {
+    if (data.role !== undefined) {
         if (!ROLES.includes(data.role as Role)) {
             return { error: 'El rol no es válido' }
         }
