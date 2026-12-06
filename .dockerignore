@@ -1,0 +1,6 @@
+.git
+.astro
+node_modules
+dist
+local_data
+logs.log
