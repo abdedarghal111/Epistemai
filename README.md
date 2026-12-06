@@ -35,7 +35,7 @@ pnpm run dev         # http://localhost:5431
 
 ## Producción
 
-- `pnpm run build` y `node --enable-source-maps dist/backend/main.server.mjs`. La configuración (puertos, HTTPS y el dominio en `SERVER_HOSTNAME`) va en el `.env`.
+- `pnpm run build` y `node --enable-source-maps dist/backend/main.server.mjs`, o la imagen del `Dockerfile` con `local_data` como volumen. La configuración (puertos, HTTPS y el dominio en `SERVER_HOSTNAME`) va en el `.env`.
 - Node necesita permiso para los puertos 80 y 443 (repetirlo al cambiar de versión de node): `sudo setcap 'cap_net_bind_service=+ep' "$(readlink -f "$(which node)")"`.
 - Con `USE_HTTPS='true'` sirve la web por HTTPS (`HTTPS_SERVER_PORT`) con un certificado de Let's Encrypt para `SERVER_HOSTNAME` y su `www.`, que pide al arrancar y renueva solo cuando le quedan menos de 30 días. La web está en `www.` + `SERVER_HOSTNAME`, y todo lo demás redirige ahí.
 - Para probarlo en local, [Pebble](https://github.com/letsencrypt/pebble) con `httpPort` igual a `HTTP_SERVER_PORT`, `SERVER_HOSTNAME='localhost'`, `ACME_DIRECTORY_URL='https://localhost:14000/dir'` y `ACME_CA_FILE_PATH` apuntando a su `test/certs/pebble.minica.pem`.

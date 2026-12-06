@@ -29,3 +29,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Despliegue y notas locales
+deploy.sh
+download-data.sh
+ecosystem.config.cjs
+logs.sh
+local_data_servidor
+.claude/skills/migracion-epistemai
+PENDIENTES.md
