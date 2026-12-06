@@ -9,6 +9,10 @@
   "version": "0.1.0",
   "description": "Portal privado de conocimiento comprobado en Markdown, con un conector para Claude",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abdedarghal111/epistemai"
+  },
   "private": true,
   "scripts": {
     "dev": "node buildFiles/dev.mjs",
