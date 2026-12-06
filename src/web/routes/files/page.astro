@@ -1,0 +1,12 @@
+---
+/**
+ * Biblioteca: los archivos que puede ver el usuario, dónde se usan, quién los ve y sus enlaces
+ * (@see /src/web/components/Files.svelte).
+ */
+import Layout from '@components/Layout.astro'
+import Files from '@components/Files.svelte'
+---
+
+<Layout title="Biblioteca">
+    <Files client:load />
+</Layout>

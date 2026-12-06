@@ -14,6 +14,7 @@ import Account from '@components/Account.svelte'
 import Icon, { type IconName } from '@components/Icon.svelte'
 import Logo from '@components/Logo.astro'
 import { HOME_URL } from '@lib/api/HomeApi.mts'
+import { FILES_URL } from '@lib/api/FilesApi.mts'
 import { USERS_URL } from '@lib/api/UsersApi.mts'
 import { ERRORS_URL } from '@lib/api/ErrorsApi.mts'
 import '@src/web/styles/global.css'
@@ -37,6 +38,7 @@ interface Seccion {
 /** Las secciones de la navegación, en orden. */
 const secciones: Seccion[] = [
     { href: HOME_URL, label: 'Documentos', icono: 'book' },
+    { href: FILES_URL, label: 'Biblioteca', icono: 'files' },
     { href: USERS_URL, label: 'Usuarios', icono: 'users', soloAdmin: true },
     { href: ERRORS_URL, label: 'Errores', icono: 'warning', soloAdmin: true },
 ]

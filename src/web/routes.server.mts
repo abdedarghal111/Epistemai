@@ -10,6 +10,7 @@ import { RootPage } from '@routes/route.server.mjs'
 import { LoginPage } from '@routes/login/route.server.mjs'
 import { HomePage } from '@routes/home/route.server.mjs'
 import { UsersPage } from '@routes/users/route.server.mjs'
+import { FilesPage } from '@routes/files/route.server.mjs'
 import { ErrorsPage } from '@routes/errors/route.server.mjs'
 import { PublicFileController } from '@routes/f/route.server.mjs'
 import { FilesController } from '@routes/api/files/route.server.mjs'
@@ -25,7 +26,7 @@ import { LOGIN_API_URL, LOGIN_URL, LOGOUT_API_URL } from '@lib/api/LoginApi.mjs'
 import { ACCOUNT_API_URL } from '@lib/api/AccountApi.mjs'
 import { HOME_URL } from '@lib/api/HomeApi.mjs'
 import { USER_PASSWORD_API_URL, USERS_API_URL, USERS_URL } from '@lib/api/UsersApi.mjs'
-import { FILE_DOWNLOAD_API_URL, FILE_LINKS_API_URL, FILES_API_URL, PUBLIC_FILE_URL } from '@lib/api/FilesApi.mjs'
+import { FILE_DOWNLOAD_API_URL, FILE_LINKS_API_URL, FILES_API_URL, FILES_URL, PUBLIC_FILE_URL } from '@lib/api/FilesApi.mjs'
 import { ERRORS_API_URL, ERRORS_URL } from '@lib/api/ErrorsApi.mjs'
 
 /** Las páginas: url -> controlador. */
@@ -34,6 +35,7 @@ const PAGES: Record<string, typeof Controller> = {
     [LOGIN_URL]: LoginPage,
     [HOME_URL]: HomePage,
     [USERS_URL]: UsersPage,
+    [FILES_URL]: FilesPage,
     [ERRORS_URL]: ErrorsPage,
 }
 
