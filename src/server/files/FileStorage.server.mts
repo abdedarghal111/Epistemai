@@ -10,6 +10,8 @@ import { UPLOADS_FOLDER_PATH } from '@server/core/paths.server.mjs'
 import { StoredFile } from '@server/database/models/StoredFile.server.mjs'
 import { FileAccess } from '@server/database/models/FileAccess.server.mjs'
 import { User } from '@server/database/models/User.server.mjs'
+import { Document } from '@server/database/models/Document.server.mjs'
+import { DocumentFile } from '@server/database/models/DocumentFile.server.mjs'
 import type { ControllerResponse } from '@server/http/Controller.server.mjs'
 import { INLINE_TYPES, type StoredFile as StoredFileJson } from '@lib/api/FilesApi.mjs'
 import { canEdit } from '@lib/api/AccountApi.mjs'
@@ -148,9 +150,10 @@ export class FileStorage {
      * @param user - El usuario con la sesión iniciada
      */
     static async toJson(files: StoredFile[], user: User): Promise<StoredFileJson[]> {
-        let [users, accesses] = await Promise.all([
+        let [users, accesses, usage] = await Promise.all([
             User.findAll({ where: { id: files.map(file => file.uploadedById).filter(id => id !== null) } }),
             FileAccess.findAll({ where: { fileId: files.map(file => file.id) } }),
+            FileStorage.usage(files.map(file => file.id)),
         ])
 
         return files.map(file => ({
@@ -162,9 +165,28 @@ export class FileStorage {
             uploadedBy: users.find(other => other.id === file.uploadedById)?.username ?? null,
             visibility: file.visibility,
             userIds: accesses.filter(access => access.fileId === file.id).map(access => access.userId),
-            usedIn: [],
+            usedIn: usage.get(file.id) ?? [],
             canManage: FileStorage.canManage(file, user),
         }))
+    }
+
+    /**
+     * Dónde se usa cada archivo: «Documento: …» por cada documento que lo tiene adjunto (@see DocumentFile), por el id
+     * del archivo
+     *
+     * @param fileIds - Los ids de los archivos
+     */
+    static async usage(fileIds: number[]): Promise<Map<number, string[]>> {
+        let attachments = await DocumentFile.findAll({ where: { fileId: fileIds }, order: [['id', 'ASC']] })
+        let documents = await Document.findAll({ attributes: ['id', 'title'], where: { id: attachments.map(attachment => attachment.documentId) } })
+        let usage = new Map<number, string[]>()
+        for (const attachment of attachments) {
+            let document = documents.find(other => other.id === attachment.documentId)
+            if (document !== undefined) {
+                usage.set(attachment.fileId, [...(usage.get(attachment.fileId) ?? []), `Documento: ${document.title}`])
+            }
+        }
+        return usage
     }
 
     /**

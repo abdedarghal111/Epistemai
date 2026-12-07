@@ -12,6 +12,10 @@ import { HomePage } from '@routes/home/route.server.mjs'
 import { UsersPage } from '@routes/users/route.server.mjs'
 import { FilesPage } from '@routes/files/route.server.mjs'
 import { ErrorsPage } from '@routes/errors/route.server.mjs'
+import { DocumentsController } from '@routes/api/documents/route.server.mjs'
+import { DocumentFilesController } from '@routes/api/documents/files/route.server.mjs'
+import { DocumentFileController } from '@routes/api/documents/file/route.server.mjs'
+import { DocumentVersionsController } from '@routes/api/documents/versions/route.server.mjs'
 import { PublicFileController } from '@routes/f/route.server.mjs'
 import { FilesController } from '@routes/api/files/route.server.mjs'
 import { FileDownloadController } from '@routes/api/files/download/route.server.mjs'
@@ -48,6 +52,12 @@ import { HOME_URL } from '@lib/api/HomeApi.mjs'
 import { USER_PASSWORD_API_URL, USERS_API_URL, USERS_URL } from '@lib/api/UsersApi.mjs'
 import { FILE_DOWNLOAD_API_URL, FILE_LINKS_API_URL, FILES_API_URL, FILES_URL, PUBLIC_FILE_URL } from '@lib/api/FilesApi.mjs'
 import { ERRORS_API_URL, ERRORS_URL } from '@lib/api/ErrorsApi.mjs'
+import {
+    DOCUMENT_FILE_API_URL,
+    DOCUMENT_FILES_API_URL,
+    DOCUMENT_VERSIONS_API_URL,
+    DOCUMENTS_API_URL,
+} from '@lib/api/DocumentsApi.mjs'
 
 /** Las páginas: url -> controlador. */
 const PAGES: Record<string, typeof Controller> = {
@@ -71,6 +81,10 @@ const API: Record<string, typeof Controller> = {
     [ACCOUNT_API_URL]: AccountController,
     [USERS_API_URL]: UsersController,
     [USER_PASSWORD_API_URL]: UserPasswordController,
+    [DOCUMENTS_API_URL]: DocumentsController,
+    [DOCUMENT_FILES_API_URL]: DocumentFilesController,
+    [DOCUMENT_FILE_API_URL]: DocumentFileController,
+    [DOCUMENT_VERSIONS_API_URL]: DocumentVersionsController,
     [FILES_API_URL]: FilesController,
     [FILE_DOWNLOAD_API_URL]: FileDownloadController,
     [FILE_LINKS_API_URL]: FileLinksController,

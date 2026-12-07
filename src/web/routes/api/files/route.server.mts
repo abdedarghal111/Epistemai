@@ -101,8 +101,7 @@ export class FilesController extends UploadController {
     }
 
     /**
-     * Borra un archivo definitivamente, del disco, con sus enlaces, sus permisos y sus adjuntos (y deja sin foto los
-     * productos que lo usan)
+     * Borra un archivo definitivamente, del disco, con sus enlaces, sus permisos y sus adjuntos en los documentos
      */
     override async DELETE(): Promise<ControllerResponse> {
         if (!canDelete(this.request.user!.role)) {

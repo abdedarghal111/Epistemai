@@ -11,6 +11,9 @@ import { User } from "@server/database/models/User.server.mjs"
 import { StoredFile } from "@server/database/models/StoredFile.server.mjs"
 import { FileAccess } from "@server/database/models/FileAccess.server.mjs"
 import { FileLink } from "@server/database/models/FileLink.server.mjs"
+import { Document } from "@server/database/models/Document.server.mjs"
+import { DocumentVersion } from "@server/database/models/DocumentVersion.server.mjs"
+import { DocumentFile } from "@server/database/models/DocumentFile.server.mjs"
 import { ErrorLog } from "@server/database/models/ErrorLog.server.mjs"
 import { AiGrant } from "@server/database/models/AiGrant.server.mjs"
 
@@ -22,6 +25,9 @@ const MODELS: (typeof BaseModel)[] = [
     StoredFile,
     FileAccess,
     FileLink,
+    Document,
+    DocumentVersion,
+    DocumentFile,
     ErrorLog,
     AiGrant,
 ]
