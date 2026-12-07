@@ -12,6 +12,8 @@ import { HomePage } from '@routes/home/route.server.mjs'
 import { UsersPage } from '@routes/users/route.server.mjs'
 import { FilesPage } from '@routes/files/route.server.mjs'
 import { ErrorsPage } from '@routes/errors/route.server.mjs'
+import { DocumentPage } from '@routes/document/route.server.mjs'
+import { DocumentEditPage } from '@routes/document/edit/route.server.mjs'
 import { DocumentsController } from '@routes/api/documents/route.server.mjs'
 import { DocumentFilesController } from '@routes/api/documents/files/route.server.mjs'
 import { DocumentFileController } from '@routes/api/documents/file/route.server.mjs'
@@ -53,8 +55,10 @@ import { USER_PASSWORD_API_URL, USERS_API_URL, USERS_URL } from '@lib/api/UsersA
 import { FILE_DOWNLOAD_API_URL, FILE_LINKS_API_URL, FILES_API_URL, FILES_URL, PUBLIC_FILE_URL } from '@lib/api/FilesApi.mjs'
 import { ERRORS_API_URL, ERRORS_URL } from '@lib/api/ErrorsApi.mjs'
 import {
+    DOCUMENT_EDIT_URL,
     DOCUMENT_FILE_API_URL,
     DOCUMENT_FILES_API_URL,
+    DOCUMENT_URL,
     DOCUMENT_VERSIONS_API_URL,
     DOCUMENTS_API_URL,
 } from '@lib/api/DocumentsApi.mjs'
@@ -64,6 +68,8 @@ const PAGES: Record<string, typeof Controller> = {
     '/': RootPage,
     [LOGIN_URL]: LoginPage,
     [HOME_URL]: HomePage,
+    [DOCUMENT_URL]: DocumentPage,
+    [DOCUMENT_EDIT_URL]: DocumentEditPage,
     [USERS_URL]: UsersPage,
     [FILES_URL]: FilesPage,
     [ERRORS_URL]: ErrorsPage,

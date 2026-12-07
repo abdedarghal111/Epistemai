@@ -23,9 +23,11 @@ interface Props {
     title: string
     // sin cabecera ni navegación
     sinCabecera?: boolean
+    // la url de la sección a la que pertenece la página, si no es la suya
+    seccion?: string
 }
 
-const { title, sinCabecera = false } = Astro.props
+const { title, sinCabecera = false, seccion } = Astro.props
 
 /** Una sección de la navegación: su url, su nombre, su icono y si solo la ven los admins. */
 interface Seccion {
@@ -43,7 +45,7 @@ const secciones: Seccion[] = [
     { href: ERRORS_URL, label: 'Errores', icono: 'warning', soloAdmin: true },
 ]
 
-const actual = Astro.url.pathname.replace(/\.html$/, '')
+const actual = seccion ?? Astro.url.pathname.replace(/\.html$/, '')
 ---
 
 <!doctype html>

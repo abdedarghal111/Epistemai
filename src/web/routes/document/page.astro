@@ -1,0 +1,13 @@
+---
+/**
+ * Un documento abierto, con su texto, sus adjuntos y, para la administración, su historial
+ * (@see /src/web/components/DocumentView.svelte).
+ */
+import Layout from '@components/Layout.astro'
+import DocumentView from '@components/DocumentView.svelte'
+import { HOME_URL } from '@lib/api/HomeApi.mts'
+---
+
+<Layout title="Documento" seccion={HOME_URL}>
+    <DocumentView client:load />
+</Layout>

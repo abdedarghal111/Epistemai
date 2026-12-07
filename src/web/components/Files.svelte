@@ -233,8 +233,9 @@ Uso:  <Files client:load />
      * Borra un archivo definitivamente, tras confirmarlo
      */
     async function remove(file: StoredFile) {
-        let places = file.usedIn.length > 0 ? ` Deja de estar en: ${file.usedIn.join(', ')}.` : ''
-        if (!await confirmAction(`¿Eliminar «${file.name}» definitivamente?`, `Se borra del servidor con sus enlaces y no se puede recuperar.${places}`, 'Eliminar definitivamente')) {
+        let count = file.usedIn.length
+        let places = count === 0 ? 'No está adjunto a ningún documento.' : `Está adjunto a ${count === 1 ? 'un documento' : `${count} documentos`} y deja de estar en ${count === 1 ? 'él' : 'ellos'}: ${file.usedIn.join(', ')}. Para quitarlo solo de un documento, hazlo desde su editor.`
+        if (!await confirmAction(`¿Eliminar «${file.name}» definitivamente?`, `${places} Se borra del servidor con sus enlaces y no se puede recuperar.`, 'Eliminar definitivamente')) {
             return
         }
         error = ''

@@ -1,0 +1,12 @@
+---
+/**
+ * El editor de un documento: crea uno nuevo o cambia el de ?id=… (@see /src/web/components/DocumentEditor.svelte).
+ */
+import Layout from '@components/Layout.astro'
+import DocumentEditor from '@components/DocumentEditor.svelte'
+import { HOME_URL } from '@lib/api/HomeApi.mts'
+---
+
+<Layout title="Editar documento" seccion={HOME_URL}>
+    <DocumentEditor client:load />
+</Layout>
