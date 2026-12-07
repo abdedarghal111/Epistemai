@@ -19,9 +19,10 @@ import { AiUploads } from '@server/ai/AiUploads.server.mjs'
 const COOKIE_NAME = '__Host-passport'
 const COOKIE_DAYS = 14
 
-const jwtController = new JWTController()
-
 export class SessionController {
+    /** El controlador de los JWT de las sesiones, con sus claves. */
+    static jwt = new JWTController()
+
     /** Si ya se han cargado las claves (init). */
     static initialized = false
 
@@ -32,7 +33,7 @@ export class SessionController {
      * Carga las claves del JWT; se llama una vez al arrancar el servidor
      */
     static async init() {
-        await jwtController.init()
+        await SessionController.jwt.init()
         SessionController.initialized = true
     }
 
@@ -54,7 +55,7 @@ export class SessionController {
         SessionController.sessions.set(sessionId, { userId, issuedAt })
 
         let cookie = new SendCookie(COOKIE_NAME, '')
-        await jwtController.newSessionToCookie(userId, cookie, issuedAt, sessionId)
+        await SessionController.jwt.newSessionToCookie(userId, cookie, issuedAt, sessionId)
         cookie.setAsSecure()
         cookie.setMaxAge('D', COOKIE_DAYS)
         request.setCookie(cookie)
@@ -107,7 +108,7 @@ export class SessionController {
             return
         }
 
-        let session = await jwtController.isValidSession(cookie)
+        let session = await SessionController.jwt.isValidSession(cookie)
         if (!session.isValid) {
             return
         }
