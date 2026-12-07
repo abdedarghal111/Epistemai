@@ -1,0 +1,10 @@
+<!-- SSRF: CSS que pide hojas, fuentes, imágenes, filtros, máscaras y cursores a servicios internos -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+<style>@import url(http://localhost:5499/a.css);</style>
+<style>@font-face { font-family: a; src: url("http://169.254.169.254/f.woff") } rect { fill: url(http://10.0.0.1/a.svg#b) }</style>
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<circle r="1" fill="url(http://10.0.0.1/a.svg#b)" stroke="url('//10.0.0.1/a.svg#c')"/>
+<circle r="2" filter="url(http://localhost/f.svg#f)" mask="url(http://localhost/m.svg#m)" clip-path="url(http://localhost/c.svg#c)"/>
+<circle r="3" marker-start="url(http://localhost/k.svg#k)" cursor="url(http://localhost/c.cur), auto"/>
+<circle r="4" style="fill: url(http://10.0.0.1/a.svg#b); filter: url( 'http://10.0.0.1/f.svg#f' )"/>
+</svg>

@@ -1,0 +1,6 @@
+<?xml-stylesheet type="text/xsl" href="https://atacante.ejemplo/a-html.xsl"?>
+<!-- Phishing: redirecciones sin script, con meta refresh, con un enlace que cubre todo el dibujo y con una hoja XSLT -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="20" viewBox="0 0 40 20">
+<foreignObject width="1" height="1"><meta xmlns="http://www.w3.org/1999/xhtml" http-equiv="refresh" content="0;url=https://atacante.ejemplo/login"/></foreignObject>
+<a xlink:href="https://atacante.ejemplo/login" target="_top"><rect id="dibujo" width="40" height="20" fill="#2f5d46"/></a>
+</svg>

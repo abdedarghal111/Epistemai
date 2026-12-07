@@ -1,0 +1,17 @@
+<!-- Denegación de servicio: cada grupo usa diez veces el anterior, hasta dibujar mil millones de rectángulos -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="20" viewBox="0 0 40 20">
+<defs>
+    <rect id="a0" width="1" height="1"/>
+    <g id="a1"><use href="#a0"/><use href="#a0"/><use href="#a0"/><use href="#a0"/><use href="#a0"/><use href="#a0"/><use href="#a0"/><use href="#a0"/><use href="#a0"/><use href="#a0"/></g>
+    <g id="a2"><use href="#a1"/><use href="#a1"/><use href="#a1"/><use href="#a1"/><use href="#a1"/><use href="#a1"/><use href="#a1"/><use href="#a1"/><use href="#a1"/><use href="#a1"/></g>
+    <g id="a3"><use href="#a2"/><use href="#a2"/><use href="#a2"/><use href="#a2"/><use href="#a2"/><use href="#a2"/><use href="#a2"/><use href="#a2"/><use href="#a2"/><use href="#a2"/></g>
+    <g id="a4"><use href="#a3"/><use href="#a3"/><use href="#a3"/><use href="#a3"/><use href="#a3"/><use href="#a3"/><use href="#a3"/><use href="#a3"/><use href="#a3"/><use href="#a3"/></g>
+    <g id="a5"><use href="#a4"/><use href="#a4"/><use href="#a4"/><use href="#a4"/><use href="#a4"/><use href="#a4"/><use href="#a4"/><use href="#a4"/><use href="#a4"/><use href="#a4"/></g>
+    <g id="a6"><use href="#a5"/><use href="#a5"/><use href="#a5"/><use href="#a5"/><use href="#a5"/><use href="#a5"/><use href="#a5"/><use href="#a5"/><use href="#a5"/><use href="#a5"/></g>
+    <g id="a7"><use xlink:href="#a6"/><use xlink:href="#a6"/><use xlink:href="#a6"/><use xlink:href="#a6"/><use xlink:href="#a6"/><use xlink:href="#a6"/><use xlink:href="#a6"/><use xlink:href="#a6"/><use xlink:href="#a6"/><use xlink:href="#a6"/></g>
+    <g id="a8"><use xlink:href="#a7"/><use xlink:href="#a7"/><use xlink:href="#a7"/><use xlink:href="#a7"/><use xlink:href="#a7"/><use xlink:href="#a7"/><use xlink:href="#a7"/><use xlink:href="#a7"/><use xlink:href="#a7"/><use xlink:href="#a7"/></g>
+    <g id="a9"><use xlink:href="#a8"/><use xlink:href="#a8"/><use xlink:href="#a8"/><use xlink:href="#a8"/><use xlink:href="#a8"/><use xlink:href="#a8"/><use xlink:href="#a8"/><use xlink:href="#a8"/><use xlink:href="#a8"/><use xlink:href="#a8"/></g>
+</defs>
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<use href="#a9"/>
+</svg>

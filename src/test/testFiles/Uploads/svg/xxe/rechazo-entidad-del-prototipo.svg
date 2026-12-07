@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- XXE: entidades externas con nombres de propiedades de los objetos de JavaScript -->
+<!DOCTYPE svg [
+    <!ENTITY constructor SYSTEM "file:///etc/passwd">
+    <!ENTITY __proto__ SYSTEM "file:///etc/shadow">
+]>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<text x="2" y="12">&constructor;&__proto__;&toString;</text>
+</svg>

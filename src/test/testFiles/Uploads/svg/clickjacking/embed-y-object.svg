@@ -1,0 +1,8 @@
+<!-- Clickjacking: otras webs y complementos metidos con embed y object, en SVG y en XHTML -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:h="http://www.w3.org/1999/xhtml" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<embed src="https://atacante.ejemplo/a.swf" width="40" height="20"/>
+<object data="https://atacante.ejemplo/" width="40" height="20"/>
+<h:embed src="https://atacante.ejemplo/a.html"/>
+<h:object data="data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg=="/>
+</svg>

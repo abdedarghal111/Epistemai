@@ -1,0 +1,12 @@
+<!-- XSS almacenado: enlaces javascript: escritos con entidades, tabuladores, saltos de línea y espacios -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<a href="javascript:alert(1)"><text x="2" y="6">a</text></a>
+<a xlink:href="&#106;&#97;&#118;&#97;&#115;&#99;&#114;&#105;&#112;&#116;&#58;alert(1)"><text x="2" y="9">b</text></a>
+<a href="&#x6A;&#x61;vascript&#x3A;alert(1)"><text x="2" y="12">c</text></a>
+<a href="jav&#x09;ascript:alert(1)"><text x="2" y="15">d</text></a>
+<a href="jav&#x0A;ascript:alert(1)"><text x="8" y="6">e</text></a>
+<a href="   JaVaScRiPt:alert(1)"><text x="8" y="9">f</text></a>
+<a href="vbscript:msgbox(1)"><text x="8" y="12">g</text></a>
+<a href="livescript:alert(1)"><text x="8" y="15">h</text></a>
+</svg>

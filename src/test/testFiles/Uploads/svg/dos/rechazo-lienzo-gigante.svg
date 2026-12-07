@@ -1,0 +1,4 @@
+<!-- Denegación de servicio: un lienzo de diez millones por diez millones de píxeles para agotar la memoria al dibujarlo -->
+<svg xmlns="http://www.w3.org/2000/svg" width="10000000" height="10000000" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+</svg>

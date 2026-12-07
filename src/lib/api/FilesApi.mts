@@ -17,7 +17,7 @@ export const ATTACHMENT_EXTENSIONS = [
     // documentos y comprimidos
     'pdf', 'txt', 'md', 'zip',
     // imágenes
-    'jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'tif', 'tiff',
+    'jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'tif', 'tiff', 'svg',
     // vídeos
     'mp4', 'mov', 'webm',
 ] as const
@@ -51,7 +51,7 @@ export const FILE_LINKS_API_URL = '/api/files/links'
 export const PUBLIC_FILE_URL = '/f'
 
 /** Los tipos de imagen que se muestran en la página en vez de descargarse. */
-export const INLINE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] as const
+export const INLINE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'] as const
 
 /**
  * Quién puede ver un archivo, además de los admin y de quien lo subió: todo el equipo o solo los usuarios elegidos.

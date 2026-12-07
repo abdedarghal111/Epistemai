@@ -1,0 +1,14 @@
+<!-- SSRF: use, feImage, textPath, mpath, degradados y patrones que apuntan a otros sitios o a ficheros -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="20" viewBox="0 0 40 20">
+<defs>
+    <linearGradient id="g" href="http://169.254.169.254/latest/meta-data/#g"/>
+    <pattern id="p" xlink:href="http://localhost:5499/patron.svg#p" width="4" height="4"/>
+    <filter id="f"><feImage href="http://10.0.0.1/a.png"/></filter>
+    <path id="camino" d="M2 12 H38"/>
+</defs>
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<use href="http://localhost:5499/iconos.svg#a"/>
+<use xlink:href="file:///etc/passwd#a"/>
+<text><textPath href="http://10.0.0.1/camino.svg#c">a</textPath><textPath href="#camino">Pieza</textPath></text>
+<circle r="1"><animateMotion dur="1s"><mpath href="http://10.0.0.1/m.svg#m"/></animateMotion></circle>
+</svg>

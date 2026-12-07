@@ -1,0 +1,7 @@
+<!-- Denegación de servicio: dos grupos que se usan el uno al otro, para que quien dibuja entre en un bucle -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<g id="a"><use href="#b"/></g>
+<g id="b"><use href="#a"/></g>
+<use id="c" href="#c"/>
+</svg>

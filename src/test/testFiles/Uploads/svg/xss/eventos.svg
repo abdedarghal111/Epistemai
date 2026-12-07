@@ -1,0 +1,8 @@
+<!-- XSS almacenado: controladores de eventos en la raíz, en las formas, en una imagen rota y en las animaciones -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20" onload="alert(document.cookie)" onfocusin="alert(1)">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46" onclick="alert(1)" onmouseover="alert(1)"/>
+<image href="no-existe.png" onerror="alert(document.domain)" width="1" height="1"/>
+<circle r="2" ONLOAD = "alert(1)"/>
+<animate attributeName="x" dur="1s" onbegin="alert(1)" onend="alert(1)" onrepeat="alert(1)"/>
+<text x="2" y="12" font-family="Inter onmouseover=alert(1)">Pieza</text>
+</svg>

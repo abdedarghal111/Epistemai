@@ -1,0 +1,4 @@
+<!-- XSS almacenado: XML mal formado que un lector permisivo entendería como un evento -->
+<svg xmlns="http://www.w3.org/2000/svg"/onload="alert(1)" width="40" height="20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46" x="0"onclick="alert(1)"/>
+</svg>

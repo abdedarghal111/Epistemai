@@ -1,0 +1,11 @@
+<!-- XSS almacenado: scripts escondidos con prefijos de espacio de nombres, en XHTML y en SVG Tiny (handler y listener) -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:s="http://www.w3.org/2000/svg" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<s:script>alert(1)</s:script>
+<h:script>alert(1)</h:script>
+<g><div xmlns="http://www.w3.org/1999/xhtml"><script>alert(1)</script><img src="x" onerror="alert(1)"/></div></g>
+<handler type="application/ecmascript" ev:event="load">alert(1)</handler>
+<listener event="click" handler="#h"/>
+<h:a href="javascript:alert(1)">x</h:a>
+<a xmlns:otro="http://www.w3.org/1999/xlink" otro:href="javascript:alert(1)"><text x="2" y="12">Pieza</text></a>
+</svg>

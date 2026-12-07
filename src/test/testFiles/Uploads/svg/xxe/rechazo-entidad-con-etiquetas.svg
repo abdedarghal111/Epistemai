@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- XXE: una entidad interna que mete un script al sustituirse -->
+<!DOCTYPE svg [
+    <!ENTITY codigo "<script>alert(document.cookie)</script>">
+]>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+&codigo;
+</svg>

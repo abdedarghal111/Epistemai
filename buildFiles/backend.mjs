@@ -98,7 +98,8 @@ if (checkParam('--build')) {
                             `${__relativeSrc}/**/*.img`,
                             `${__relativeSrc}/**/*.json`,
                             `${__relativeSrc}/**/*.pem`,
-                            `${__relativeSrc}/**/*.env`
+                            `${__relativeSrc}/**/*.env`,
+                            `${__relativeSrc}/**/*.svg`
                         ],
                         to: [__dist],
                     },

