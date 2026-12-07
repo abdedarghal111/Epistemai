@@ -8,6 +8,7 @@
     <a href="#qué-es-esto">Qué es esto</a> ·
     <a href="#funcionalidades">Funcionalidades</a> ·
     <a href="#desarrollo">Desarrollo</a> ·
+    <a href="#galería">Galería</a> ·
     <a href="#licencia">Licencia</a>
 </p>
 
@@ -18,14 +19,6 @@ Es una especie de biblioteca donde puedes tener tus archivos markdown y editarlo
 Está pensado como una biblioteca en la que guardas conocimiento ya comprobado o mediciones o información de manera centralizada. Por lo que soporta subir archivos, imágenes y bastantes tipos de archivos teniendo un buscador de manera ordenada.
 
 Una funcionalidad importante es que viene con un MCP montado, por lo que podrías conectar un conector de Claude, por ejemplo, y desde la propia aplicación decirle a Claude que te guarde en la biblioteca tu nuevo apunte, la información comprobada, las mediciones o lo que haga falta.
-
-![La lista de documentos, con el buscador, los filtros por estado y las etiquetas](./.github/images/imagen-1.png)
-
-![Las propuestas de Claude: cambios de varios documentos, con lo que se añade y lo que se quita, para aceptarlos o rechazarlos](./.github/images/imagen-2.png)
-
-![Un documento abierto, con su resumen, sus etiquetas, su texto y un plano adjunto](./.github/images/imagen-3.png)
-
-![El editor de un documento, con el Markdown a un lado y cómo queda al otro](./.github/images/imagen-4.png)
 
 ## Funcionalidades
 
@@ -52,6 +45,16 @@ pnpm run build       # compila la web y el servidor en dist/
 Para producción, la imagen del [`Dockerfile`](./Dockerfile) con `local_data` como volumen. Los usuarios se crean siempre desde la terminal: no hay registro.
 
 Astro y Svelte 5 con Tailwind 4 para la web, y express 5 con sequelize sobre sqlite para el servidor.
+
+## Galería
+
+![La lista de documentos, con el buscador, los filtros por estado y las etiquetas](./.github/images/imagen-1.png)
+
+![Las propuestas de Claude: cambios de varios documentos, con lo que se añade y lo que se quita, para aceptarlos o rechazarlos](./.github/images/imagen-2.png)
+
+![Un documento abierto, con su resumen, sus etiquetas, su texto y un plano adjunto](./.github/images/imagen-3.png)
+
+![El editor de un documento, con el Markdown a un lado y cómo queda al otro](./.github/images/imagen-4.png)
 
 ## Licencia
 
