@@ -9,7 +9,7 @@ Portal privado de conocimiento comprobado: documentos en Markdown (título, resu
     - `routes.server.mts`: el registro explícito de las rutas (url → controlador). Solo se sirve lo que está ahí; lo demás da el mismo 404 que una ruta que no existe.
     - `pages/`: solo lo que no es una ruta del registro (la 404 y `robots.txt`).
   - `server/`: el servidor, por temas (`http/`, `auth/`, `database/`, `core/` y `utils/`). `HttpController` atiende las rutas del registro y los ficheros estáticos de `dist/frontend`. En `http/`, los tipos de controlador: `PageController` (pide sesión y responde su vista), `ApiController` y `UploadController` (recibe un archivo). En `database/`, `BaseModel` es la plantilla de los modelos, con sus relaciones y comprobaciones.
-  - `lib/`: lo que comparten el servidor y la web sin depender de Node ni del navegador; en `lib/api/`, los tipos de cada ruta de la API.
+  - `lib/`: lo que comparten el servidor y la web sin depender de Node ni del navegador; en `lib/api/`, los tipos de cada ruta de la API. `Markdown.mts` es el lector propio de los documentos: da un árbol que pinta `Markdown.svelte`, sin HTML.
   - `scripts/` (la terminal, donde se crean los administradores; no hay registro) y `test/`.
 - Abrir: `pnpm run dev`. Comprobar: `pnpm run check`.
 - Errores del servidor: antes y después de cada despliegue o migración, y de vez en cuando, revisa con el mcp los que están sin ver (`error_logs` sin `seenAt`) o recuérdame mirar `/errors`.

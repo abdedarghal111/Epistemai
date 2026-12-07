@@ -22,6 +22,7 @@ Una funcionalidad importante es que viene con un MCP montado, por lo que podría
 ## Funcionalidades
 
 - **Biblioteca de archivos:** crear documentos, subir archivos y compartir los documentos con enlaces temporales/permanentes si hace falta.
+- **Historial de versiones:** cada vez que se guarda un documento queda una versión, y la administración puede recuperar cualquiera sin perder las demás.
 - **Conector para Claude:** un servidor MCP con OAuth y de esta manera puedes permitir que la IA busque en la biblioteca y te diga lo que encuentra.
 - **Propuestas:** por seguridad, cada cambio de la IA se propone a ti para que lo apruebes antes de que se guarde.
 - **Roles:** diferentes niveles por seguridad: `admin` lo hace todo, `editor` crea y cambia pero no borra, y `visitor` solo consulta.
