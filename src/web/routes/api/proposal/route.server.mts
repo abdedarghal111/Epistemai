@@ -1,9 +1,10 @@
 /**
  * Controlador de AI_PROPOSAL_API_URL (@see /src/lib/api/AiApi.mts): la API de la cola de las propuestas de la IA (@see
- * AiProposals). Dice quién tiene la sesión iniciada y lo que hace cada propuesta sin responder con los datos de ahora,
- * con la huella de sus cambios (GET); responde varias en orden, y para en la primera que no se puede: rechaza, o acepta
- * y hace el cambio en nombre del usuario de la sesión solo si los cambios siguen siendo los que vio (POST), solo con
- * un rol que puede cambiar (@see canEdit). Cada respuesta queda en el registro de la IA.
+ * AiProposals). Dice quién tiene la sesión iniciada y, solo a un rol que puede cambiar, lo que hace cada propuesta sin
+ * responder con los datos de ahora, con la huella de sus cambios (GET); responde varias en orden, y para en la primera
+ * que no se puede: rechaza, o acepta y hace el cambio en nombre del usuario de la sesión solo si los cambios siguen
+ * siendo los que vio (POST), solo con un rol que puede cambiar (@see canEdit). Cada respuesta queda en el registro de
+ * la IA.
  */
 import { createHash } from 'crypto'
 import { ApiController, type ControllerResponse } from '@server/http/ApiController.server.mjs'
@@ -59,7 +60,7 @@ export class AiProposalController extends ApiController {
     }
 
     /**
-     * Quién tiene la sesión y la cola de las propuestas
+     * Quién tiene la sesión y la cola de las propuestas (vacía para un rol que no puede cambiar)
      */
     override async GET(): Promise<ControllerResponse> {
         let user = this.request.user
@@ -67,6 +68,9 @@ export class AiProposalController extends ApiController {
             return this.json(200, { username: null, proposals: null } satisfies GETAiProposalType.server)
         }
         let proposals: GETAiProposalType.server['proposals'] = []
+        if (!canEdit(user.role)) {
+            return this.json(200, { username: user.username, proposals } satisfies GETAiProposalType.server)
+        }
         for (const [id, proposal] of AiProposals.pending()) {
             let summary = await AiProposalController.summary(proposal, user)
             let error = 'error' in summary ? summary.error : ''

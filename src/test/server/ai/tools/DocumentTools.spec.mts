@@ -11,7 +11,7 @@ import { Document } from "@server/database/models/Document.server.mjs"
 import { DocumentFile } from "@server/database/models/DocumentFile.server.mjs"
 import { DocumentVersion } from "@server/database/models/DocumentVersion.server.mjs"
 import { callTool } from "@src/test/server/ai/callTool.server.mjs"
-import { accept, ai, answer, hashOf, propose, setupAiTests, use, view } from "@src/test/server/ai/aiTests.server.mjs"
+import { accept, ai, answer, hashOf, propose, queue, setupAiTests, use, view } from "@src/test/server/ai/aiTests.server.mjs"
 
 /** Un texto largo, para comprobar que se guarda y se compara entero. */
 const LONG_BODY = `# Holguras\n\n${'El PLA encaja a presión con 0,15 mm de holgura en piezas de 20 mm. '.repeat(40)}`.trim()
@@ -199,5 +199,15 @@ describe("AI document tools tests", () => {
         let created = await callTool(luis, 'crear_documento', { titulo: 'Nuevo' })
         expect([created.isError, created.text]).toEqual([true, 'El rol del usuario solo permite consultar'])
         expect((await callTool(luis, 'listar_documentos')).isError).toBeFalse()
+    })
+
+    it("Shows the queue of proposals only to the roles that can change", async () => {
+        let id = await create()
+        let proposal = await propose('editar_documento', { id, documento: 'Holguras del PLA', resumen: 'Otro resumen.' })
+        expect((await queue(luis)).data.proposals!.map(found => found.id)).toEqual([proposal])
+
+        await luis.update({ role: 'visitor' })
+        expect((await queue(luis)).data).toEqual({ username: 'luis', proposals: [] })
+        expect((await queue(ana)).data.proposals!.map(found => found.id)).toEqual([proposal])
     })
 })
