@@ -17,6 +17,7 @@ import { AiLog } from '@server/ai/AiLog.server.mjs'
 import { AiProposals, type AiProposal } from '@server/ai/AiProposals.server.mjs'
 import { errorMessage, ToolError, type AiTool } from '@server/ai/tools/AiTool.server.mjs'
 import { FILE_TOOLS } from '@server/ai/tools/FileTools.server.mjs'
+import { DOCUMENT_TOOLS } from '@server/ai/tools/DocumentTools.server.mjs'
 import { AI_PROPOSAL_URL } from '@lib/api/AiApi.mjs'
 import { canEdit } from '@lib/api/AccountApi.mjs'
 
@@ -28,6 +29,7 @@ export const RECENT_CALLS = new Map<number, number[]>()
 
 /** Las herramientas, en el orden en que se ofrecen. */
 export const TOOLS: AiTool[] = [
+    ...DOCUMENT_TOOLS,
     ...FILE_TOOLS,
     {
         name: 'ver_cola',

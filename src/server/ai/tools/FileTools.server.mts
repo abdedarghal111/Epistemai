@@ -62,7 +62,7 @@ export const FILE_TOOLS: AiTool[] = [
     {
         name: 'crear_subida',
         title: 'Subir un archivo',
-        description: `Crea un enlace de un solo uso, que caduca a los ${AiUploads.UPLOAD_MS / 60_000} minutos, para subir a la biblioteca un archivo desde tu propio entorno (p. ej. una imagen que el usuario ha adjuntado al chat): envía el archivo con una petición POST al enlace, con el archivo como cuerpo y Content-Type: application/octet-stream (hasta ${MAX_ATTACHMENT_BYTES / 1024 / 1024} MB). La respuesta es el archivo guardado, con su id, para usarlo después (p. ej. en poner_fotos_variante); las imágenes se guardan en WebP. Si ya estaba en la biblioteca, responde el que había.`,
+        description: `Crea un enlace de un solo uso, que caduca a los ${AiUploads.UPLOAD_MS / 60_000} minutos, para subir a la biblioteca un archivo desde tu propio entorno (p. ej. una imagen que el usuario ha adjuntado al chat): envía el archivo con una petición POST al enlace, con el archivo como cuerpo y Content-Type: application/octet-stream (hasta ${MAX_ATTACHMENT_BYTES / 1024 / 1024} MB). La respuesta es el archivo guardado, con su id, para usarlo después (p. ej. en crear_adjunto); las imágenes se guardan en WebP. Si ya estaba en la biblioteca, responde el que había.`,
         input: z.object({
             nombre: z.string().trim().min(1).max(200).describe(`El nombre del archivo, con su extensión (${ATTACHMENT_EXTENSIONS.join(', ')})`),
         }),
