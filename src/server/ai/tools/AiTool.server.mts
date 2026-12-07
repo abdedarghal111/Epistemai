@@ -10,6 +10,7 @@ import { callController } from '@server/http/callController.server.mjs'
 import type { User } from '@server/database/models/User.server.mjs'
 import { Logger } from '@server/core/Logger.server.mjs'
 import { ModelError } from '@server/database/ModelError.server.mjs'
+import { plain } from '@lib/Search.mjs'
 import type { AiProposalChange, AiProposalFile, AiProposalItem, AiProposalItemStatus, AiProposalSummary } from '@lib/api/AiApi.mjs'
 
 /** Cómo actúa una herramienta: solo lee, crea al momento o propone el cambio al usuario. */
@@ -185,16 +186,6 @@ export function lostText(current: Record<string, unknown>, fields: Record<string
         .filter(([field]) => typeof fields[field] === 'string' && typeof current[field] === 'string' && (fields[field] as string).length < (current[field] as string).length)
         .map(([field, label]) => `${label.toLowerCase()}: ${(current[field] as string).length - (fields[field] as string).length} caracteres menos`)
     return lost.length === 0 ? {} : { warning: `El texto nuevo es más corto que el de ahora (${lost.join('; ')}). Revisa que no se pierda nada.` }
-}
-
-/**
- * Un texto en minúsculas, sin tildes y con las formas equivalentes de cada letra unificadas (p. ej. «Ｌ» como «l»),
- * para buscar
- *
- * @param text - El texto
- */
-export function plain(text: string): string {
-    return text.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
 }
 
 /**

@@ -3,7 +3,7 @@
  * campos, ordenar y recortar cada lista de los datos que responde la API, diciendo cuántos había si recorta alguna.
  */
 import * as z from 'zod'
-import { plain } from '@server/ai/tools/AiTool.server.mjs'
+import { plain } from '@lib/Search.mjs'
 
 /** Un valor de un filtro de una lista. */
 const FILTER_VALUE = z.union([z.string().max(200), z.number(), z.boolean(), z.null()])
