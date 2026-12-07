@@ -1,7 +1,8 @@
 <!--
 @component
 Un control segmentado: una pastilla por opción (con cuántos elementos tiene, si se dan los contadores) y la elegida
-resaltada. Sirve para filtrar una lista o para elegir un valor de un formulario.
+resaltada, y los contadores que no son 0 en rojo si se pide. Sirve para filtrar una lista, elegir un panel o elegir un
+valor de un formulario.
 
 Uso:  <Segmented label="Filtrar documentos" options={FILTERS} {counts} bind:value={filter} />
 -->
@@ -14,6 +15,8 @@ Uso:  <Segmented label="Filtrar documentos" options={FILTERS} {counts} bind:valu
         options: { id: T, name: string }[]
         // cuántos elementos tiene cada opción
         counts?: Record<T, number>
+        // si los contadores que no son 0 van en rojo (p. ej. lo que queda sin ver)
+        alertCounts?: boolean
         value: T
         // si las pastillas se reparten todo el ancho
         stretch?: boolean
@@ -23,7 +26,7 @@ Uso:  <Segmented label="Filtrar documentos" options={FILTERS} {counts} bind:valu
         onchange?: (value: T) => void
     }
 
-    let { label, options, counts, value = $bindable(), stretch = false, class: className, onchange }: Props = $props()
+    let { label, options, counts, alertCounts = false, value = $bindable(), stretch = false, class: className, onchange }: Props = $props()
 </script>
 
 <div class={['flex gap-1 rounded-md bg-hueco p-1', className]} role="group" aria-label={label}>
@@ -32,7 +35,7 @@ Uso:  <Segmented label="Filtrar documentos" options={FILTERS} {counts} bind:valu
             class={['toque rounded-xs px-3.5 py-2 text-sm font-semibold', stretch && 'grow', value === option.id ? 'bg-hoja text-tinta shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'text-apagado hover:text-tinta']}>
             {option.name}
             {#if counts}
-                <span class="cifra text-apagado">· {counts[option.id]}</span>
+                <span class={['cifra', alertCounts && counts[option.id] > 0 ? 'text-alerta' : 'text-apagado']}>· {counts[option.id]}</span>
             {/if}
         </button>
     {/each}
