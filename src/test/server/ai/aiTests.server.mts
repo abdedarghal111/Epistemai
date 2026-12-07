@@ -53,6 +53,8 @@ export function setupAiTests(name: string) {
 
     afterAll(async () => {
         AiAuth.settings = null
+        AiProposals.proposals.clear()
+        AiProposals.ended.length = 0
         rmSync(AiLog.filePath, { force: true })
         await DatabaseController.sequelize.close()
     })
