@@ -203,6 +203,52 @@ describe("Document routes tests", () => {
         expect(await DocumentFile.count()).toBe(0)
     })
 
+    it("Shows the hidden documents only to the roles that can edit, without a version", async () => {
+        let visible = await create(editor, { title: 'Visible con holgura' })
+        let hidden = await callJson<FullDocument>(DocumentsController, { method: 'POST', user: editor, body: { ...fields({ title: 'Borrador con holgura', type: 'Secreto', tags: ['oculta'] }), hidden: true } })
+        expect([hidden.status, hidden.data.hidden, visible.hidden]).toEqual([201, true, false])
+
+        let list = async (user: User, q = '') => (await callJson<GETDocumentsType.server>(DocumentsController, { method: 'GET', user, query: { q } })).data
+        expect((await list(visitor)).documents.map(document => document.title)).toEqual(['Visible con holgura'])
+        expect((await list(visitor, 'HOLGURA')).documents.length).toBe(1)
+        expect((await list(visitor)).types).not.toContain('Secreto')
+        expect((await list(visitor)).tags).not.toContain('oculta')
+        expect((await list(editor, 'holgura')).documents.length).toBe(2)
+        expect((await list(admin)).documents.find(document => document.id === hidden.data.id)!.hidden).toBe(true)
+
+        let read = async (user: User) => (await callJson(DocumentsController, { method: 'GET', user, query: { id: String(hidden.data.id) } })).status
+        expect([await read(visitor), await read(editor), await read(admin)]).toEqual([404, 200, 200])
+
+        let file = await storedFile('foto del borrador.png', editor)
+        let link = await callJson<{ uuid: string }>(DocumentFilesController, { method: 'POST', user: editor, body: { documentId: hidden.data.id, fileId: file.id } })
+        let open = async (user: User) => (await callRoute(DocumentFileController, { method: 'GET', user, query: { id: link.data.uuid } })).kind
+        expect([await open(visitor), await open(editor)]).toEqual(['json', 'file'])
+        let usedIn = async (user: User) => (await callJson<GETFilesType.server>(FilesController, { method: 'GET', user })).data.files.find(other => other.id === file.id)!.usedIn
+        expect(await usedIn(visitor)).toEqual([])
+        expect(await usedIn(editor)).toEqual(['Documento: Borrador con holgura'])
+
+        let shown = await callJson<FullDocument>(DocumentsController, { method: 'PATCH', user: editor, body: { ...fields({ title: 'Borrador con holgura', type: 'Secreto', tags: ['oculta'] }), id: hidden.data.id, version: 1, hidden: false } })
+        expect([shown.status, shown.data.hidden, shown.data.version]).toEqual([200, false, 1])
+        expect(await DocumentVersion.count({ where: { documentId: hidden.data.id } })).toBe(1)
+        expect(await read(visitor)).toBe(200)
+
+        let kept = await callJson<FullDocument>(DocumentsController, { method: 'PATCH', user: editor, body: { ...fields({ body: 'Otro texto' }), id: visible.id, version: 1 } })
+        expect([kept.data.hidden, kept.data.version]).toEqual([false, 2])
+        let both = await callJson<FullDocument>(DocumentsController, { method: 'PATCH', user: admin, body: { ...fields({ body: 'Tercer texto' }), id: visible.id, version: 2, hidden: true } })
+        expect([both.data.hidden, both.data.version]).toEqual([true, 3])
+        let restored = await callJson<FullDocument>(DocumentVersionsController, { method: 'POST', user: admin, body: { documentId: visible.id, number: 1 } })
+        expect([restored.data.hidden, restored.data.version]).toEqual([true, 4])
+
+        for (const value of ['true', 1, null, {}]) {
+            let wrong = await callJson(DocumentsController, { method: 'POST', user: editor, body: { ...fields(), hidden: value } })
+            expect(wrong.status).withContext(JSON.stringify(value)).toBe(400)
+            let wrongPatch = await callJson(DocumentsController, { method: 'PATCH', user: editor, body: { ...fields(), id: visible.id, version: 4, hidden: value } })
+            expect(wrongPatch.status).withContext(JSON.stringify(value)).toBe(400)
+        }
+        expect((await callJson(DocumentsController, { method: 'PATCH', user: visitor, body: { ...fields(), id: visible.id, version: 4, hidden: false } })).status).toBe(403)
+        expect((await Document.findByPk(visible.id))!.hidden).toBe(true)
+    })
+
     it("Answers 404 to ids, versions and UUIDs that do not exist or are not valid", async () => {
         let document = await create()
         let get = (query: Record<string, unknown>) => callJson(DocumentsController, { method: 'GET', user: editor, query: query as Record<string, string> })

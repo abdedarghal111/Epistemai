@@ -153,7 +153,7 @@ export class FileStorage {
         let [users, accesses, usage] = await Promise.all([
             User.findAll({ where: { id: files.map(file => file.uploadedById).filter(id => id !== null) } }),
             FileAccess.findAll({ where: { fileId: files.map(file => file.id) } }),
-            FileStorage.usage(files.map(file => file.id)),
+            FileStorage.usage(files.map(file => file.id), user),
         ])
 
         return files.map(file => ({
@@ -171,14 +171,16 @@ export class FileStorage {
     }
 
     /**
-     * Dónde se usa cada archivo: «Documento: …» por cada documento que lo tiene adjunto (@see DocumentFile), por el id
-     * del archivo
+     * Dónde se usa cada archivo: «Documento: …» por cada documento que lo tiene adjunto (@see DocumentFile) y que puede
+     * ver el usuario (los escondidos, solo los roles que pueden cambiar: @see canEdit), por el id del archivo
      *
      * @param fileIds - Los ids de los archivos
+     * @param user - El usuario
      */
-    static async usage(fileIds: number[]): Promise<Map<number, string[]>> {
+    static async usage(fileIds: number[], user: User): Promise<Map<number, string[]>> {
         let attachments = await DocumentFile.findAll({ where: { fileId: fileIds }, order: [['id', 'ASC']] })
-        let documents = await Document.findAll({ attributes: ['id', 'title'], where: { id: attachments.map(attachment => attachment.documentId) } })
+        let where = { id: attachments.map(attachment => attachment.documentId), ...(canEdit(user.role) ? {} : { hidden: false }) }
+        let documents = await Document.findAll({ attributes: ['id', 'title'], where })
         let usage = new Map<number, string[]>()
         for (const attachment of attachments) {
             let document = documents.find(other => other.id === attachment.documentId)

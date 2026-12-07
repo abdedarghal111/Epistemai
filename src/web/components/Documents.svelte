@@ -123,7 +123,7 @@ Uso:  <Documents client:load />
                         <span class="line-clamp-2 text-sm break-words text-apagado">{document.summary}</span>
                     {/if}
                     <span class="flex flex-wrap items-center gap-1.5">
-                        <StateBadge state={document.state} />
+                        <StateBadge state={document.state} hidden={document.hidden} />
                         {#each document.tags as tag (tag)}
                             <span class="pastilla bg-acento-suave font-normal text-acento lowercase">{tag}</span>
                         {/each}

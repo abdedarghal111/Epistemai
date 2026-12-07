@@ -1,6 +1,7 @@
 /**
- * Los documentos: los crea y los cambia guardando cada vez una versión nueva (@see DocumentVersion), los busca y los
- * pasa al formato de la API, con los adjuntos que puede ver cada usuario (@see FileStorage.canRead) y sus versiones.
+ * Los documentos: los crea y los cambia guardando cada vez una versión nueva (@see DocumentVersion), los busca entre
+ * los que puede ver cada usuario (los escondidos, solo los roles que pueden cambiar: @see canEdit) y los pasa al
+ * formato de la API, con los adjuntos que puede ver cada usuario (@see FileStorage.canRead) y sus versiones.
  */
 import { Document } from '@server/database/models/Document.server.mjs'
 import { DocumentVersion } from '@server/database/models/DocumentVersion.server.mjs'
@@ -9,6 +10,7 @@ import { StoredFile } from '@server/database/models/StoredFile.server.mjs'
 import { User } from '@server/database/models/User.server.mjs'
 import { FileStorage } from '@server/files/FileStorage.server.mjs'
 import { matches } from '@lib/Search.mjs'
+import { canEdit } from '@lib/api/AccountApi.mjs'
 import type {
     DocumentFields,
     DocumentFile as DocumentFileJson,
@@ -42,14 +44,34 @@ export class Documents {
     }
 
     /**
+     * Si un usuario puede ver un documento: los escondidos, solo los roles que pueden cambiar
+     *
+     * @param document - El documento
+     * @param user - El usuario
+     */
+    static canSee(document: Document, user: User): boolean {
+        return !document.hidden || canEdit(user.role)
+    }
+
+    /**
+     * La condición de los documentos que puede ver un usuario, para las consultas
+     *
+     * @param user - El usuario
+     */
+    static visibleTo(user: User): { hidden?: false } {
+        return canEdit(user.role) ? {} : { hidden: false }
+    }
+
+    /**
      * Crea un documento con su versión 1
      *
      * @param fields - Sus campos, ya validados
+     * @param hidden - Si está escondido
      * @param user - Quien lo crea
      */
-    static async create(fields: DocumentFields, user: User): Promise<Document> {
+    static async create(fields: DocumentFields, hidden: boolean, user: User): Promise<Document> {
         return Document.sequelize!.transaction(async transaction => {
-            let document = await Document.create({ ...fields, version: 1, createdById: user.id, updatedById: user.id }, { transaction })
+            let document = await Document.create({ ...fields, hidden, version: 1, createdById: user.id, updatedById: user.id }, { transaction })
             await DocumentVersion.create({ ...fields, documentId: document.id, number: 1, authorId: user.id, restoredFrom: null }, { transaction })
             return document
         })
@@ -73,13 +95,14 @@ export class Documents {
     }
 
     /**
-     * Los documentos, del último cambiado al primero; con una búsqueda, solo los que llevan todas sus palabras en sus
-     * campos o en su texto (sin tildes ni mayúsculas)
+     * Los documentos que puede ver un usuario, del último cambiado al primero; con una búsqueda, solo los que llevan
+     * todas sus palabras en sus campos o en su texto (sin tildes ni mayúsculas)
      *
      * @param search - Lo que se busca ('': todos)
+     * @param user - El usuario
      */
-    static async search(search: string): Promise<Document[]> {
-        let documents = await Document.findAll({ order: [['updatedAt', 'DESC'], ['id', 'DESC']] })
+    static async search(search: string, user: User): Promise<Document[]> {
+        let documents = await Document.findAll({ where: Documents.visibleTo(user), order: [['updatedAt', 'DESC'], ['id', 'DESC']] })
         if (search.trim() === '') {
             return documents
         }
@@ -87,10 +110,12 @@ export class Documents {
     }
 
     /**
-     * Los tipos y las etiquetas que usan los documentos, ordenados
+     * Los tipos y las etiquetas que usan los documentos que puede ver un usuario, ordenados
+     *
+     * @param user - El usuario
      */
-    static async vocabulary(): Promise<{ types: string[], tags: string[] }> {
-        let documents = await Document.findAll({ attributes: ['type', 'tags'] })
+    static async vocabulary(user: User): Promise<{ types: string[], tags: string[] }> {
+        let documents = await Document.findAll({ attributes: ['type', 'tags'], where: Documents.visibleTo(user) })
         let sort = (list: string[]) => [...new Set(list)].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }))
         return {
             types: sort(documents.map(document => document.type).filter(type => type !== '')),
@@ -122,6 +147,7 @@ export class Documents {
             tags: [...document.tags],
             type: document.type,
             state: document.state,
+            hidden: document.hidden,
             version: document.version,
             updatedAt: document.updatedAt.toISOString(),
             updatedBy: document.updatedById === null ? null : names.get(document.updatedById) ?? null,

@@ -1,7 +1,8 @@
 <!--
 @component
 El editor de un documento: crea uno nuevo o cambia el de ?id=… en la url. Tiene el título, el tipo (con los que ya se
-usan como sugerencias), el estado, las etiquetas (separadas por comas), el resumen y el texto en Markdown con su vista
+usan como sugerencias), el estado, si está visible o escondido, las etiquetas (separadas por comas), el resumen y el
+texto en Markdown con su vista
 previa (al lado en el escritorio y en otra pestaña en el teléfono). En un documento guardado, sus adjuntos: elegir un
 archivo de la biblioteca (@see FileLibrary.svelte), ponerlo en el texto donde está el cursor y quitarlo del documento
 sin borrarlo de la biblioteca. Al guardar, lleva al documento. Habla con DOCUMENTS_API_URL y DOCUMENT_FILES_API_URL
@@ -50,12 +51,16 @@ Uso:  <DocumentEditor client:load />
     /** Los estados, para elegirlos. */
     const STATES = DOCUMENT_STATES.map(state => ({ id: state, name: DOCUMENT_STATE_NAMES[state] }))
 
+    /** Las visibilidades, para elegirlas. */
+    const VISIBILITIES = [{ id: 'visible', name: 'Visible' }, { id: 'hidden', name: 'Escondido' }]
+
     // el id del documento (null: uno nuevo) y la versión que se está editando
     let id = $state<number | null>(null)
     let version = 0
     let title = $state('')
     let type = $state('')
     let documentState = $state<DocumentState>('testing')
+    let visibility = $state('visible')
     let tags = $state('')
     let summary = $state('')
     let body = $state('')
@@ -74,6 +79,9 @@ Uso:  <DocumentEditor client:load />
     let textarea = $state<HTMLTextAreaElement>()
 
     const fields = $derived<DocumentFields>({ title, summary, tags: splitTags(tags), type, state: documentState, body })
+    const hidden = $derived(visibility === 'hidden')
+    // lo que se guardaría, para compararlo con lo guardado
+    const current = $derived(JSON.stringify({ ...fields, hidden }))
     const unknownTags = $derived(knownTags.filter(tag => !fields.tags.some(other => other.toLowerCase() === tag.toLowerCase())))
 
     onMount(async () => {
@@ -91,6 +99,7 @@ Uso:  <DocumentEditor client:load />
                 title = document.title
                 type = document.type
                 documentState = document.state
+                visibility = document.hidden ? 'hidden' : 'visible'
                 tags = document.tags.join(', ')
                 summary = document.summary
                 body = document.body
@@ -98,7 +107,7 @@ Uso:  <DocumentEditor client:load />
                 types = data.types
                 knownTags = data.tags
             }
-            saved = JSON.stringify(fields)
+            saved = current
         } catch (e) {
             error = (e as Error).message
         } finally {
@@ -110,7 +119,7 @@ Uso:  <DocumentEditor client:load />
      * Pide confirmar la salida si hay cambios sin guardar
      */
     function beforeUnload(event: BeforeUnloadEvent) {
-        if (!loading && !saving && JSON.stringify(fields) !== saved) {
+        if (!loading && !saving && current !== saved) {
             event.preventDefault()
         }
     }
@@ -124,8 +133,8 @@ Uso:  <DocumentEditor client:load />
         error = ''
         try {
             let document = id === null
-                ? await callApi<POSTDocumentsType.server>(DOCUMENTS_API_URL, 'POST', fields satisfies POSTDocumentsType.client)
-                : await callApi<PATCHDocumentsType.server>(DOCUMENTS_API_URL, 'PATCH', { ...fields, id, version } satisfies PATCHDocumentsType.client)
+                ? await callApi<POSTDocumentsType.server>(DOCUMENTS_API_URL, 'POST', { ...fields, hidden } satisfies POSTDocumentsType.client)
+                : await callApi<PATCHDocumentsType.server>(DOCUMENTS_API_URL, 'PATCH', { ...fields, hidden, id, version } satisfies PATCHDocumentsType.client)
             location.href = `${DOCUMENT_URL}?id=${document.id}`
         } catch (e) {
             error = (e as Error).message
@@ -213,7 +222,7 @@ Uso:  <DocumentEditor client:load />
             <Field label="Título" class="md:col-span-2">
                 <input class="campo" required maxlength={MAX_DOCUMENT_TITLE} bind:value={title}>
             </Field>
-            <Field label="Tipo">
+            <Field label="Tipo" class="md:col-span-2">
                 <input class="campo" list="document-types" maxlength={MAX_DOCUMENT_TYPE} placeholder="Prueba, guía, ficha…" bind:value={type}>
                 <datalist id="document-types">
                     {#each types as option (option)}
@@ -224,6 +233,13 @@ Uso:  <DocumentEditor client:load />
             <div class="flex flex-col gap-1.5">
                 <span class="etiqueta">Estado</span>
                 <Segmented label="Estado" options={STATES} bind:value={documentState} stretch />
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <span class="etiqueta">Visibilidad</span>
+                <Segmented label="Visibilidad" options={VISIBILITIES} bind:value={visibility} stretch />
+                {#if hidden}
+                    <p class="text-[13px] text-apagado">Solo lo ven los editores y la administración.</p>
+                {/if}
             </div>
             <div class="flex flex-col gap-1.5 md:col-span-2">
                 <Field label="Etiquetas">

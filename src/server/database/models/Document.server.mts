@@ -1,7 +1,8 @@
 /**
  * Modelo documento: un texto en Markdown con su título, su resumen, sus etiquetas, su tipo y su estado (@see
- * DOCUMENT_STATES), quién lo creó y quién lo cambió por última vez y su última versión. Cada vez que se guarda queda
- * una versión (@see DocumentVersion), y sus adjuntos son archivos de la biblioteca enlazados (@see DocumentFile).
+ * DOCUMENT_STATES), si está escondido, quién lo creó y quién lo cambió por última vez y su última versión. Cada vez que
+ * se guardan sus campos queda una versión (@see DocumentVersion), y sus adjuntos son archivos de la biblioteca
+ * enlazados (@see DocumentFile).
  */
 import { DataTypes } from "sequelize"
 import { BaseModel } from "@server/database/BaseModel.server.mjs"
@@ -15,6 +16,7 @@ export class Document extends BaseModel {
     declare type: string
     declare state: DocumentState
     declare body: string
+    declare hidden: boolean
     declare version: number
     declare createdById: number | null
     declare updatedById: number | null
@@ -64,6 +66,11 @@ export class Document extends BaseModel {
                 type: DataTypes.TEXT,
                 allowNull: false,
                 defaultValue: ''
+            },
+            hidden: {
+                type: DataTypes.BOOLEAN,
+                allowNull: false,
+                defaultValue: false
             },
             version: {
                 type: DataTypes.INTEGER.UNSIGNED,

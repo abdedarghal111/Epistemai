@@ -108,7 +108,7 @@ export const DOCUMENT_TOOLS: AiTool[] = [
     {
         name: 'listar_documentos',
         title: 'Listar los documentos',
-        description: 'Los documentos (documents), del último cambiado al primero, con su título, su resumen, sus etiquetas, su tipo, su estado (testing: en pruebas; verified: verificado) y su versión, sin su texto; y los tipos y las etiquetas que ya se usan (types y tags). Se pueden buscar, filtrar, ordenar y recortar. Para buscar también en el texto, usa buscar_documentos; para leer uno, ver_documento.',
+        description: 'Los documentos (documents), del último cambiado al primero, con su título, su resumen, sus etiquetas, su tipo, su estado (testing: en pruebas; verified: verificado), si está escondido (hidden: solo lo ven los editores y la administración; lo cambia una persona desde la web) y su versión, sin su texto; y los tipos y las etiquetas que ya se usan (types y tags). Se pueden buscar, filtrar, ordenar y recortar. Para buscar también en el texto, usa buscar_documentos; para leer uno, ver_documento.',
         input: QUERY,
         kind: 'read',
         run: async (user, args) => {

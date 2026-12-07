@@ -74,6 +74,8 @@ export interface DocumentItem {
     tags: string[]
     type: string
     state: DocumentState
+    // si está escondido: solo lo ven los roles que pueden cambiar (@see canEdit); no se guarda en las versiones
+    hidden: boolean
     // la última versión
     version: number
     // cuándo se cambió por última vez, en ISO
@@ -111,9 +113,9 @@ export interface DocumentVersion extends DocumentFields {
 }
 
 /**
- * GET DOCUMENTS_API_URL: los documentos, del último cambiado al primero (con ?q=…, solo los que llevan todas las
- * palabras buscadas en sus campos o en su texto), los tipos y las etiquetas que ya se usan y el rol del usuario de la
- * sesión.
+ * GET DOCUMENTS_API_URL: los documentos que puede ver el usuario de la sesión, del último cambiado al primero (con
+ * ?q=…, solo los que llevan todas las palabras buscadas en sus campos o en su texto), los tipos y las etiquetas que ya
+ * se usan en ellos y su rol.
  */
 export namespace GETDocumentsType {
     export interface server {
@@ -134,20 +136,24 @@ export namespace GETDocumentType {
     }
 }
 
-/** POST DOCUMENTS_API_URL: crea un documento (su versión 1) y lo devuelve. */
+/** POST DOCUMENTS_API_URL: crea un documento (su versión 1) y lo devuelve; sin hidden, visible. */
 export namespace POSTDocumentsType {
-    export type client = DocumentFields
+    export interface client extends DocumentFields {
+        hidden?: boolean
+    }
     export type server = FullDocument
 }
 
 /**
- * PATCH DOCUMENTS_API_URL: cambia un documento (una versión nueva) y lo devuelve. version es la versión que se ha
- * editado: si ya no es la última, no se cambia.
+ * PATCH DOCUMENTS_API_URL: cambia un documento (una versión nueva si cambian sus campos) y lo devuelve. version es la
+ * versión que se ha editado: si ya no es la última, no se cambia. hidden lo esconde o lo muestra sin crear una versión
+ * (sin hidden, se queda como está).
  */
 export namespace PATCHDocumentsType {
     export interface client extends DocumentFields {
         id: number
         version: number
+        hidden?: boolean
     }
     export type server = FullDocument
 }
@@ -274,4 +280,18 @@ export function validateDocument(data: unknown): { fields: DocumentFields } | { 
  */
 export function isVersionNumber(value: unknown): value is number {
     return integer(value, 1, Number.MAX_SAFE_INTEGER)
+}
+
+/**
+ * Si un documento queda escondido con el hidden que llega en un POST o un PATCH
+ *
+ * @param value - El hidden que llega
+ * @param current - Si lo está ahora (sin hidden, se queda así)
+ * @returns Si queda escondido, o null si el valor no es válido
+ */
+export function hiddenOf(value: unknown, current: boolean): boolean | null {
+    if (value === undefined) {
+        return current
+    }
+    return typeof value === 'boolean' ? value : null
 }

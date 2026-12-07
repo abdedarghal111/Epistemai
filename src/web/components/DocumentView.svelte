@@ -97,7 +97,7 @@ Uso:  <DocumentView client:load />
             </div>
             <h1 class="text-2xl font-bold tracking-[-0.02em] break-words md:text-3xl">{document.title}</h1>
             <div class="flex flex-wrap items-center gap-1.5">
-                <StateBadge state={document.state} />
+                <StateBadge state={document.state} hidden={document.hidden} />
                 {#each document.tags as tag (tag)}
                     <span class="pastilla bg-acento-suave font-normal text-acento lowercase">{tag}</span>
                 {/each}
