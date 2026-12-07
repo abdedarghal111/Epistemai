@@ -1,11 +1,12 @@
 /**
  * Controlador de ACCOUNT_API_URL (@see /src/lib/api/AccountApi.mts): los datos del usuario con la sesión iniciada, con
- * los errores sin ver si es admin (GET), y el cambio de su contraseña (PATCH), que cierra sus demás sesiones.
+ * los errores y los bloqueos de entrada sin ver si es admin (GET), y el cambio de su contraseña (PATCH), que cierra sus demás sesiones.
  */
 import { ApiController, type ControllerResponse } from '@server/http/ApiController.server.mjs'
 import { checkPassword, hashPassword } from '@server/auth/passwords.server.mjs'
 import { SessionController } from '@server/auth/SessionController.server.mjs'
 import { ErrorLog } from '@server/database/models/ErrorLog.server.mjs'
+import { LoginBlock } from '@server/database/models/LoginBlock.server.mjs'
 import { newPasswordError, type GETAccountType, type PATCHAccountType } from '@lib/api/AccountApi.mjs'
 
 export class AccountController extends ApiController {
@@ -19,7 +20,7 @@ export class AccountController extends ApiController {
         return this.json(200, {
             username: user.username,
             role: user.role,
-            unseenErrors: user.role === 'admin' ? await ErrorLog.unseenCount() : 0,
+            unseenErrors: user.role === 'admin' ? await ErrorLog.unseenCount() + await LoginBlock.unseenCount() : 0,
         } satisfies GETAccountType.server)
     }
 

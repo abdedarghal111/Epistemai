@@ -57,7 +57,7 @@ export namespace GETAccountType {
     export interface server {
         username: string
         role: Role
-        // los errores del registro sin ver (0 si no es admin)
+        // los errores del registro y los bloqueos de entrada sin ver (0 si no es admin)
         unseenErrors: number
     }
 }

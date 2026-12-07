@@ -28,6 +28,7 @@ import { AccountController } from '@routes/api/account/route.server.mjs'
 import { UsersController } from '@routes/api/users/route.server.mjs'
 import { UserPasswordController } from '@routes/api/users/password/route.server.mjs'
 import { ErrorsController } from '@routes/api/errors/route.server.mjs'
+import { LoginAttemptsController } from '@routes/api/errors/logins/route.server.mjs'
 import { AiAuthorizePage } from '@routes/oauth/route.server.mjs'
 import { AiAuthorizeController } from '@routes/api/oauth/route.server.mjs'
 import { AiTokenController } from '@routes/oauth/token/route.server.mjs'
@@ -54,6 +55,7 @@ import { HOME_URL } from '@lib/api/HomeApi.mjs'
 import { USER_PASSWORD_API_URL, USERS_API_URL, USERS_URL } from '@lib/api/UsersApi.mjs'
 import { FILE_DOWNLOAD_API_URL, FILE_LINKS_API_URL, FILES_API_URL, FILES_URL, PUBLIC_FILE_URL } from '@lib/api/FilesApi.mjs'
 import { ERRORS_API_URL, ERRORS_URL } from '@lib/api/ErrorsApi.mjs'
+import { LOGIN_ATTEMPTS_API_URL } from '@lib/api/LoginAttemptsApi.mjs'
 import {
     DOCUMENT_EDIT_URL,
     DOCUMENT_FILE_API_URL,
@@ -95,6 +97,7 @@ const API: Record<string, typeof Controller> = {
     [FILE_DOWNLOAD_API_URL]: FileDownloadController,
     [FILE_LINKS_API_URL]: FileLinksController,
     [ERRORS_API_URL]: ErrorsController,
+    [LOGIN_ATTEMPTS_API_URL]: LoginAttemptsController,
 }
 
 /** El conector de la IA (el servidor MCP, su autorización OAuth y sus propuestas): url -> controlador. */

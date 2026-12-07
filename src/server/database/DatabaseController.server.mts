@@ -16,6 +16,8 @@ import { DocumentVersion } from "@server/database/models/DocumentVersion.server.
 import { DocumentFile } from "@server/database/models/DocumentFile.server.mjs"
 import { ErrorLog } from "@server/database/models/ErrorLog.server.mjs"
 import { AiGrant } from "@server/database/models/AiGrant.server.mjs"
+import { LoginBlock } from "@server/database/models/LoginBlock.server.mjs"
+import { LoginDay } from "@server/database/models/LoginDay.server.mjs"
 
 /**
  * Los modelos de la base de datos. Un modelo nuevo se añade aquí; si no, no tiene tabla.
@@ -29,6 +31,8 @@ const MODELS: (typeof BaseModel)[] = [
     DocumentVersion,
     DocumentFile,
     ErrorLog,
+    LoginBlock,
+    LoginDay,
     AiGrant,
 ]
 

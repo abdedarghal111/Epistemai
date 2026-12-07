@@ -17,6 +17,7 @@ import { HOME_URL } from "@lib/api/HomeApi.mjs"
 import { AI_AUTHORIZE_URL, AI_PROPOSAL_URL, AI_UPLOAD_API_URL } from "@lib/api/AiApi.mjs"
 import { USERS_API_URL, USERS_URL } from "@lib/api/UsersApi.mjs"
 import { ERRORS_API_URL, ERRORS_URL } from "@lib/api/ErrorsApi.mjs"
+import { LOGIN_ATTEMPTS_API_URL } from "@lib/api/LoginAttemptsApi.mjs"
 import { FILE_DOWNLOAD_API_URL, FILE_LINKS_API_URL, FILES_API_URL, PUBLIC_FILE_URL } from "@lib/api/FilesApi.mjs"
 
 describe("Routes tests", () => {
@@ -43,7 +44,7 @@ describe("Routes tests", () => {
     })
 
     it("Serves the users and errors pages and apis only to admins", () => {
-        for (const url of [USERS_URL, USERS_API_URL, ERRORS_URL, ERRORS_API_URL]) {
+        for (const url of [USERS_URL, USERS_API_URL, ERRORS_URL, ERRORS_API_URL, LOGIN_ATTEMPTS_API_URL]) {
             expect(ROUTES[url]!.admits(editor)).withContext(url).toBeFalse()
             expect(ROUTES[url]!.admits(admin)).withContext(url).toBeTrue()
         }
