@@ -1,8 +1,9 @@
 /**
  * Controlador de AI_UPLOAD_API_URL (@see /src/lib/api/AiApi.mts): recibe el archivo que sube la IA desde su propio
  * entorno por un enlace de un solo uso (@see AiUploads), con su id en la query, y lo guarda en la biblioteca en nombre
- * del usuario del enlace, preparado con prepareAttachment (POST). La subida queda en el registro de la IA. Solo con el
- * conector activado, y el archivo solo se lee si el enlace existe y no ha caducado.
+ * del usuario del enlace si su rol puede cambiar (@see canEdit), preparado con prepareAttachment (POST). La subida
+ * queda en el registro de la IA. Solo con el conector activado, y el archivo solo se lee si el enlace existe y no ha
+ * caducado.
  */
 import { UploadController } from '@server/http/UploadController.server.mjs'
 import type { ControllerResponse } from '@server/http/Controller.server.mjs'
@@ -15,6 +16,7 @@ import { FileStorage } from '@server/files/FileStorage.server.mjs'
 import { prepareAttachment, UploadError, type PreparedUpload } from '@server/files/Uploads.server.mjs'
 import { MAX_ATTACHMENT_BYTES } from '@lib/api/FilesApi.mjs'
 import type { AiUploadResult } from '@lib/api/AiApi.mjs'
+import { canEdit } from '@lib/api/AccountApi.mjs'
 
 export class AiUploadController extends UploadController {
     static override readonly upload = { types: ['application/octet-stream'], limit: MAX_ATTACHMENT_BYTES }
@@ -41,6 +43,9 @@ export class AiUploadController extends UploadController {
         let user = upload === null ? null : await User.findByPk(upload.userId)
         if (upload === null || user === null) {
             return this.message(404, 'El enlace de subida no existe, ha caducado o ya se ha usado. Pide otro con la herramienta crear_subida.')
+        }
+        if (!canEdit(user.role)) {
+            return this.message(403, 'El usuario del enlace ya no puede subir archivos')
         }
         let data = this.uploaded()
         if (data === null) {

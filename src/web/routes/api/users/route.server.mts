@@ -1,11 +1,15 @@
 /**
  * Controlador de USERS_API_URL (@see /src/lib/api/UsersApi.mts): la gestión de los usuarios por un admin. Lista los
- * usuarios (GET), cambia su nombre o su rol (PATCH) y lo borra (DELETE). Los usuarios se crean desde la terminal.
+ * usuarios (GET), cambia su nombre o su rol (PATCH; con un rol que no puede cambiar, se quitan sus enlaces de subida
+ * y sus propuestas de la IA) y lo borra (DELETE). Los usuarios se crean desde la terminal.
  * Nadie se cambia el rol ni se borra a sí mismo.
  */
 import { ApiController, type ControllerResponse } from '@server/http/ApiController.server.mjs'
 import { User } from '@server/database/models/User.server.mjs'
 import { SessionController } from '@server/auth/SessionController.server.mjs'
+import { AiProposals } from '@server/ai/AiProposals.server.mjs'
+import { AiUploads } from '@server/ai/AiUploads.server.mjs'
+import { canEdit } from '@lib/api/AccountApi.mjs'
 import {
     validateUser,
     type DELETEUsersType,
@@ -48,6 +52,10 @@ export class UsersController extends ApiController {
         }
 
         await user.update({ username: username ?? user.username, role: role ?? user.role })
+        if (!canEdit(user.role)) {
+            AiUploads.endUserUploads(user.id)
+            AiProposals.endUserProposals(user.id)
+        }
         return this.json(200, user.toJson() satisfies PATCHUsersType.server)
     }
 

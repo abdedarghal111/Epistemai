@@ -1,7 +1,8 @@
 /**
  * Tests de la subida de archivos de la IA (@see FileTools y la API de las subidas), con una base de datos en memoria:
  * el enlace de un solo uso que caduca, el archivo que ya estaba en la biblioteca, el contenido que no es el de su
- * extensión, los archivos que el usuario no ve, los nombres que no se pueden subir y el conector apagado.
+ * extensión, los archivos que el usuario no ve, los nombres que no se pueden subir, el conector apagado y el usuario
+ * al que le bajan el rol.
  */
 import type { User } from "@server/database/models/User.server.mjs"
 import { StoredFile } from "@server/database/models/StoredFile.server.mjs"
@@ -10,10 +11,12 @@ import { readFileSync } from "fs"
 import { AiLog } from "@server/ai/AiLog.server.mjs"
 import { AiAuth } from "@server/ai/AiAuth.server.mjs"
 import { AiUploads } from "@server/ai/AiUploads.server.mjs"
+import { AiProposals } from "@server/ai/AiProposals.server.mjs"
 import { AiUploadController } from "@routes/api/upload/route.server.mjs"
+import { UsersController } from "@routes/api/users/route.server.mjs"
 import { callJson, callRoute } from "@src/test/server/http/callRoute.server.mjs"
 import { callTool } from "@src/test/server/ai/callTool.server.mjs"
-import { ai, setupAiTests, use } from "@src/test/server/ai/aiTests.server.mjs"
+import { ai, propose, setupAiTests, use } from "@src/test/server/ai/aiTests.server.mjs"
 import { AI_UPLOAD_API_URL, type AiUploadResult } from "@lib/api/AiApi.mjs"
 
 describe("AI file tools tests", () => {
@@ -70,5 +73,27 @@ describe("AI file tools tests", () => {
         await ana.update({ role: 'visitor' })
         let result = await callTool(ana, 'crear_subida', { nombre: 'notas.txt' })
         expect([result.isError, result.text]).toEqual([true, 'El rol del usuario solo permite consultar'])
+    })
+
+    it("Rejects the upload links of a user who can no longer change, and removes them when an admin lowers the role", async () => {
+        let content = Buffer.from('lista de piezas')
+        let link = async () => new URL((await use<{ enlace: string }>('crear_subida', { nombre: 'piezas.txt' })).enlace).searchParams.get('id')!
+        let send = (id: string) => callJson<{ message?: string }>(AiUploadController, { method: 'POST', query: { id }, body: content })
+
+        let id = await link()
+        await ana.update({ role: 'visitor' })
+        expect(await send(id)).toEqual({ status: 403, data: { message: 'El usuario del enlace ya no puede subir archivos' } })
+        expect(await StoredFile.count()).toBe(0)
+
+        await ana.update({ role: 'editor' })
+        id = await link()
+        let document = await use<{ id: number }>('crear_documento', { titulo: 'Propuesta de ana' })
+        let proposal = await propose('editar_documento', { id: document.id, documento: 'Propuesta de ana', resumen: 'Otro resumen.' })
+        let admin = await luis.update({ role: 'admin' })
+        let lowered = await callJson(UsersController, { method: 'PATCH', user: admin, body: { id: ana.id, role: 'visitor' } })
+        expect(lowered.status).toBe(200)
+        expect(AiUploads.find(id)).toBeNull()
+        expect(AiProposals.find(proposal)).toBeNull()
+        expect((await send(id)).status).toBe(404)
     })
 })
