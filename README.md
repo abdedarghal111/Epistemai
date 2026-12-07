@@ -7,6 +7,7 @@
 <p align="center">
     <a href="#qué-es-esto">Qué es esto</a> ·
     <a href="#funcionalidades">Funcionalidades</a> ·
+    <a href="#conectar-claude">Conectar Claude</a> ·
     <a href="#desarrollo">Desarrollo</a> ·
     <a href="#galería">Galería</a> ·
     <a href="#licencia">Licencia</a>
@@ -29,6 +30,33 @@ Una funcionalidad importante es que viene con un MCP montado, por lo que podría
 - **Roles:** diferentes niveles por seguridad: `admin` lo hace todo, `editor` crea y cambia pero no borra, y `visitor` solo consulta.
 - **Registro de errores:** los fallos del servidor, a mano en la web para que no se te pasen nunca.
 - **HTTPS automático:** pide y renueva su certificado de Let's Encrypt y lo gestiona de manera correcta.
+
+## Conectar Claude
+
+El portal tiene que estar desplegado en un servidor abierto a internet, con su dominio y HTTPS, porque Claude se conecta desde sus propios servidores. El dominio va en `SERVER_HOSTNAME` del `.env`, y el conector queda en `https://www.<tu dominio>/mcp`.
+
+El conector va apagado hasta que pones en el `.env` el cliente de Claude:
+
+```bash
+AI_CLIENT_ID=epistemai           # un nombre cualquiera
+AI_CLIENT_SECRET=...             # 32 caracteres como mínimo
+```
+
+Para sacar un secreto aleatorio:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Después de reiniciar el servidor:
+
+1. En [claude.ai](https://claude.ai), ve a **Configuración → Conectores → Añadir conector personalizado**.
+2. Ponle un nombre y la url `https://www.<tu dominio>/mcp`.
+3. En **Método de inicio de sesión**, elige **OAuth**.
+4. En **Cliente OAuth**, cambia el que viene, **Cliente OAuth de Claude (CIMD)**, por la opción de un cliente propio con id y secreto: el portal no acepta el cliente de Claude ni que se registre solo. Pon el `AI_CLIENT_ID` como id y el `AI_CLIENT_SECRET` como secreto.
+5. Pulsa **Conectar**: se abre el portal, inicias sesión y apruebas el acceso. Claude usa el portal con tu usuario y tu rol.
+
+Con la cuenta ya conectada, basta con escribirle a Claude: usa el conector solo cuando hace falta. Si el portal se actualiza con herramientas nuevas, en la lista de conectores pulsa los tres puntos del conector y **Refrescar**.
 
 ## Desarrollo
 
