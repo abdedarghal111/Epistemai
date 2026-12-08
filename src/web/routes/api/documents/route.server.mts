@@ -1,7 +1,7 @@
 /**
  * Controlador de DOCUMENTS_API_URL (@see /src/lib/api/DocumentsApi.mts), los documentos: la lista con la búsqueda o un
- * documento entero (GET), crear uno (POST), cambiarlo o esconderlo (PATCH) y borrarlo con sus versiones y sus adjuntos
- * (DELETE). Solo con sesión; los escondidos, crear y cambiar, solo con un rol que puede cambiar (@see canEdit); y
+ * documento entero (GET), crear uno (POST), cambiarlo o esconderlo (PATCH) y borrarlo con sus versiones, sus adjuntos
+ * y sus enlaces (DELETE). Solo con sesión; los escondidos, crear y cambiar, solo con un rol que puede cambiar (@see canEdit); y
  * borrar, solo con un rol que puede borrar (@see canDelete).
  */
 import { ApiController, type ControllerResponse } from '@server/http/ApiController.server.mjs'
@@ -99,7 +99,8 @@ export class DocumentsController extends ApiController {
     }
 
     /**
-     * Borra un documento con sus versiones y sus adjuntos (los archivos siguen en la biblioteca)
+     * Borra un documento con sus versiones, sus adjuntos y sus enlaces, los suyos y los que llevan a él (los archivos
+     * siguen en la biblioteca)
      */
     override async DELETE(): Promise<ControllerResponse> {
         if (!canDelete(this.request.user!.role)) {

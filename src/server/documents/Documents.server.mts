@@ -1,11 +1,13 @@
 /**
  * Los documentos: los crea y los cambia guardando cada vez una versión nueva (@see DocumentVersion), los busca entre
  * los que puede ver cada usuario (los escondidos, solo los roles que pueden cambiar: @see canEdit) y los pasa al
- * formato de la API, con los adjuntos que puede ver cada usuario (@see FileStorage.canRead) y sus versiones.
+ * formato de la API, con los adjuntos que puede ver cada usuario (@see FileStorage.canRead), sus enlaces y los
+ * documentos que lo enlazan que puede ver, y sus versiones.
  */
 import { Document } from '@server/database/models/Document.server.mjs'
 import { DocumentVersion } from '@server/database/models/DocumentVersion.server.mjs'
 import { DocumentFile } from '@server/database/models/DocumentFile.server.mjs'
+import { DocumentLink } from '@server/database/models/DocumentLink.server.mjs'
 import { StoredFile } from '@server/database/models/StoredFile.server.mjs'
 import { User } from '@server/database/models/User.server.mjs'
 import { FileStorage } from '@server/files/FileStorage.server.mjs'
@@ -15,8 +17,10 @@ import type {
     DocumentFields,
     DocumentFile as DocumentFileJson,
     DocumentItem,
+    DocumentLink as DocumentLinkJson,
     DocumentVersion as DocumentVersionJson,
     FullDocument,
+    LinkingDocument,
 } from '@lib/api/DocumentsApi.mjs'
 
 /** Los campos que guarda cada versión. */
@@ -155,21 +159,26 @@ export class Documents {
     }
 
     /**
-     * Un documento entero tal como lo envía la API, con los adjuntos que puede ver un usuario
+     * Un documento entero tal como lo envía la API, con los adjuntos y los enlaces que puede ver un usuario y los
+     * documentos que lo enlazan que puede ver
      *
      * @param document - El documento
      * @param user - El usuario
      */
     static async toFull(document: Document, user: User): Promise<FullDocument> {
-        let [[item], files, names] = await Promise.all([
+        let [[item], files, links, linkedFrom, names] = await Promise.all([
             Documents.toItems([document]),
             Documents.filesOf(document, user),
+            Documents.linksOf(document, user),
+            Documents.linkedFromOf(document, user),
             Documents.usernames([document.createdById]),
         ])
         return {
             ...item!,
             body: document.body,
             files,
+            links,
+            linkedFrom,
             createdAt: document.createdAt.toISOString(),
             createdBy: document.createdById === null ? null : names.get(document.createdById) ?? null,
         }
@@ -212,6 +221,50 @@ export class Documents {
      */
     static fileToJson(attachment: DocumentFile, file: StoredFile): DocumentFileJson {
         return { uuid: attachment.uuid, name: file.name, type: file.type, bytes: file.bytes }
+    }
+
+    /**
+     * Los enlaces de un documento a otros que puede ver un usuario, en el orden en que se enlazaron, tal como los
+     * envía la API
+     *
+     * @param document - El documento
+     * @param user - El usuario
+     */
+    static async linksOf(document: Document, user: User): Promise<DocumentLinkJson[]> {
+        let links = await DocumentLink.findAll({ where: { documentId: document.id }, order: [['id', 'ASC']] })
+        let targets = await Document.findAll({ attributes: ['id', 'title'], where: { id: links.map(link => link.targetId), ...Documents.visibleTo(user) } })
+        let list: DocumentLinkJson[] = []
+        for (const link of links) {
+            let target = targets.find(other => other.id === link.targetId)
+            if (target !== undefined) {
+                list.push(Documents.linkToJson(link, target))
+            }
+        }
+        return list
+    }
+
+    /**
+     * Un enlace tal como lo envía la API
+     *
+     * @param link - El enlace
+     * @param target - El documento enlazado
+     */
+    static linkToJson(link: DocumentLink, target: Document): DocumentLinkJson {
+        return { uuid: link.uuid, id: target.id, title: target.title }
+    }
+
+    /**
+     * Los documentos que enlazan a uno y que puede ver un usuario, por su título
+     *
+     * @param document - El documento
+     * @param user - El usuario
+     */
+    static async linkedFromOf(document: Document, user: User): Promise<LinkingDocument[]> {
+        let links = await DocumentLink.findAll({ attributes: ['documentId'], where: { targetId: document.id } })
+        let sources = await Document.findAll({ attributes: ['id', 'title'], where: { id: links.map(link => link.documentId), ...Documents.visibleTo(user) } })
+        return sources
+            .map(source => ({ id: source.id, title: source.title }))
+            .sort((a, b) => a.title.localeCompare(b.title, 'es', { sensitivity: 'base' }))
     }
 
     /**

@@ -14,6 +14,7 @@ import { FileLink } from "@server/database/models/FileLink.server.mjs"
 import { Document } from "@server/database/models/Document.server.mjs"
 import { DocumentVersion } from "@server/database/models/DocumentVersion.server.mjs"
 import { DocumentFile } from "@server/database/models/DocumentFile.server.mjs"
+import { DocumentLink } from "@server/database/models/DocumentLink.server.mjs"
 import { ErrorLog } from "@server/database/models/ErrorLog.server.mjs"
 import { AiGrant } from "@server/database/models/AiGrant.server.mjs"
 import { LoginBlock } from "@server/database/models/LoginBlock.server.mjs"
@@ -30,6 +31,7 @@ const MODELS: (typeof BaseModel)[] = [
     Document,
     DocumentVersion,
     DocumentFile,
+    DocumentLink,
     ErrorLog,
     LoginBlock,
     LoginDay,

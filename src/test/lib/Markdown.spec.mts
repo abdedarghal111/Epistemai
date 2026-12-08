@@ -150,6 +150,17 @@ describe('Markdown tests', () => {
         expect(safeHref(`adjunto:${UUID}`)).toBe(`adjunto:${UUID}`)
         expect(safeHref(`adjunto:${UUID.toUpperCase()}`)).toBeNull()
         expect(safeHref('adjunto:5')).toBeNull()
+        expect(safeHref(`documento:${UUID}`)).toBe(`documento:${UUID}`)
+        expect(safeHref(`documento:${UUID.toUpperCase()}`)).toBeNull()
+        expect(safeHref('documento:5')).toBeNull()
+    })
+
+    it('Reads the citations of the linked documents as links, also many times in a line', () => {
+        let link = { kind: 'link', href: `documento:${UUID}` }
+        expect(parseInline(`Ver [las holguras](documento:${UUID}) y [otra vez](documento:${UUID}).`)).toEqual([
+            text('Ver '), { ...link, children: [text('las holguras')] } as Inline, text(' y '), { ...link, children: [text('otra vez')] } as Inline, text('.'),
+        ])
+        expect(parseInline(`![no es imagen](documento:${UUID})`)).toEqual([{ ...link, children: [text('no es imagen')] } as Inline])
     })
 
     it('Reads the edges of the links', () => {

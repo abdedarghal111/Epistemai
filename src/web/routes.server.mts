@@ -18,6 +18,7 @@ import { DocumentsController } from '@routes/api/documents/route.server.mjs'
 import { DocumentFilesController } from '@routes/api/documents/files/route.server.mjs'
 import { DocumentFileController } from '@routes/api/documents/file/route.server.mjs'
 import { DocumentVersionsController } from '@routes/api/documents/versions/route.server.mjs'
+import { DocumentLinksController } from '@routes/api/documents/links/route.server.mjs'
 import { PublicFileController } from '@routes/f/route.server.mjs'
 import { FilesController } from '@routes/api/files/route.server.mjs'
 import { FileDownloadController } from '@routes/api/files/download/route.server.mjs'
@@ -60,6 +61,7 @@ import {
     DOCUMENT_EDIT_URL,
     DOCUMENT_FILE_API_URL,
     DOCUMENT_FILES_API_URL,
+    DOCUMENT_LINKS_API_URL,
     DOCUMENT_URL,
     DOCUMENT_VERSIONS_API_URL,
     DOCUMENTS_API_URL,
@@ -93,6 +95,7 @@ const API: Record<string, typeof Controller> = {
     [DOCUMENT_FILES_API_URL]: DocumentFilesController,
     [DOCUMENT_FILE_API_URL]: DocumentFileController,
     [DOCUMENT_VERSIONS_API_URL]: DocumentVersionsController,
+    [DOCUMENT_LINKS_API_URL]: DocumentLinksController,
     [FILES_API_URL]: FilesController,
     [FILE_DOWNLOAD_API_URL]: FileDownloadController,
     [FILE_LINKS_API_URL]: FileLinksController,

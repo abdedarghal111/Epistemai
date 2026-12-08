@@ -2,11 +2,12 @@
  * El lector de Markdown de los documentos: convierte el texto en un árbol de bloques y de piezas de texto (@see Block e
  * Inline) que la web pinta con sus propios elementos (@see /src/web/components/Markdown.svelte), sin HTML. Admite
  * títulos, párrafos, listas (también anidadas y numeradas), citas, bloques de código, tablas, líneas de separación,
- * negrita, cursiva, tachado, código, enlaces, enlaces sueltos e imágenes. El HTML del texto se queda como texto, y solo
+ * negrita, cursiva, tachado, código, enlaces (también a los adjuntos y a los documentos enlazados), enlaces sueltos e
+ * imágenes. El HTML del texto se queda como texto, y solo
  * se enlazan las direcciones seguras (@see safeHref). Lee cualquier texto en un tiempo proporcional a su largo, y los
  * anidamientos pasados de MAX_DEPTH se leen como texto.
  */
-import { ATTACHMENT_SCHEME, isUuid } from '@lib/api/DocumentsApi.mjs'
+import { ATTACHMENT_SCHEME, isUuid, LINK_SCHEME } from '@lib/api/DocumentsApi.mjs'
 
 /** Una pieza de texto dentro de un bloque. */
 export type Inline =
@@ -71,7 +72,7 @@ const SPACE = /\s/
 
 /**
  * La dirección de un enlace o una imagen, si es segura: http, https y mailto, las rutas del propio portal (/… sin // ni /\),
- * las anclas (#…) y los adjuntos (adjunto:UUID)
+ * las anclas (#…), los adjuntos (adjunto:UUID) y los documentos enlazados (documento:UUID)
  *
  * @param url - La dirección
  * @returns La dirección, o null si no es segura
@@ -81,10 +82,22 @@ export function safeHref(url: string): string | null {
     if (/^(https?:\/\/|mailto:)/i.test(href) || /^\/(?![/\\])/.test(href) || href.startsWith('#')) {
         return href
     }
-    if (href.startsWith(ATTACHMENT_SCHEME) && isUuid(href.slice(ATTACHMENT_SCHEME.length))) {
-        return href
+    for (const scheme of [ATTACHMENT_SCHEME, LINK_SCHEME]) {
+        if (href.startsWith(scheme) && isUuid(href.slice(scheme.length))) {
+            return href
+        }
     }
     return null
+}
+
+/**
+ * El UUID del enlace a un documento al que lleva una dirección
+ *
+ * @param href - La dirección
+ * @returns El UUID, o null si no lleva a un documento enlazado
+ */
+export function documentLinkOf(href: string): string | null {
+    return href.startsWith(LINK_SCHEME) ? href.slice(LINK_SCHEME.length) : null
 }
 
 /**

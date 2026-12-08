@@ -1,7 +1,8 @@
 /**
  * Las rutas y los tipos de los documentos: sus datos, sus estados, sus versiones, sus adjuntos (los archivos de la
- * biblioteca enlazados, que se señalan en el texto con su UUID) y la validación de sus datos, la misma en la web y en
- * el servidor (@see /src/web/routes/api/documents/, /src/web/routes/document/ y /src/web/components/Document*.svelte).
+ * biblioteca enlazados, que se señalan en el texto con su UUID), sus enlaces a otros documentos (que también se señalan
+ * en el texto con su UUID) y la validación de sus datos, la misma en la web y en el servidor (@see
+ * /src/web/routes/api/documents/, /src/web/routes/document/ y /src/web/components/Document*.svelte).
  */
 import { integer, isObject, text } from '@lib/Fields.mjs'
 import type { Role } from '@lib/api/AccountApi.mjs'
@@ -24,8 +25,14 @@ export const DOCUMENT_FILE_API_URL = '/api/documents/file'
 /** La API de las versiones de un documento: la lista y recuperar una. */
 export const DOCUMENT_VERSIONS_API_URL = '/api/documents/versions'
 
+/** La API de los enlaces de un documento a otros: enlazar uno y quitar un enlace. */
+export const DOCUMENT_LINKS_API_URL = '/api/documents/links'
+
 /** El esquema de los enlaces del texto a un adjunto: le sigue su UUID (p. ej. «adjunto:…»). */
 export const ATTACHMENT_SCHEME = 'adjunto:'
+
+/** El esquema de los enlaces del texto a un documento enlazado: le sigue el UUID del enlace (p. ej. «documento:…»). */
+export const LINK_SCHEME = 'documento:'
 
 /** El largo máximo del título. */
 export const MAX_DOCUMENT_TITLE = 200
@@ -93,10 +100,31 @@ export interface DocumentFile {
     bytes: number
 }
 
-/** Un documento entero, con su texto y los adjuntos que el usuario puede ver. */
+/** Un enlace de un documento a otro que el usuario puede ver, señalado por su UUID. */
+export interface DocumentLink {
+    uuid: string
+    // el documento enlazado
+    id: number
+    title: string
+}
+
+/** Un documento que enlaza a otro y que el usuario puede ver. */
+export interface LinkingDocument {
+    id: number
+    title: string
+}
+
+/**
+ * Un documento entero, con su texto, los adjuntos y los enlaces que el usuario puede ver y los documentos que lo
+ * enlazan.
+ */
 export interface FullDocument extends DocumentItem {
     body: string
     files: DocumentFile[]
+    // los documentos a los que enlaza, en el orden en que se enlazaron
+    links: DocumentLink[]
+    // los documentos que lo enlazan, por su título
+    linkedFrom: LinkingDocument[]
     createdAt: string
     createdBy: string | null
 }
@@ -158,7 +186,7 @@ export namespace PATCHDocumentsType {
     export type server = FullDocument
 }
 
-/** DELETE DOCUMENTS_API_URL: borra un documento con sus versiones y sus enlaces (no los archivos). */
+/** DELETE DOCUMENTS_API_URL: borra un documento con sus versiones, sus adjuntos y sus enlaces (no los archivos). */
 export namespace DELETEDocumentsType {
     export interface client {
         id: number
@@ -188,6 +216,26 @@ export namespace DELETEDocumentFilesType {
     }
 }
 
+/** POST DOCUMENT_LINKS_API_URL: enlaza un documento a otro y devuelve el enlace. */
+export namespace POSTDocumentLinksType {
+    export interface client {
+        documentId: number
+        targetId: number
+    }
+    export type server = DocumentLink
+}
+
+/** DELETE DOCUMENT_LINKS_API_URL: quita un enlace de su documento (el documento enlazado no cambia). */
+export namespace DELETEDocumentLinksType {
+    export interface client {
+        documentId: number
+        uuid: string
+    }
+    export interface server {
+        message: string
+    }
+}
+
 /** GET DOCUMENT_VERSIONS_API_URL?documentId=…: las versiones de un documento, de la última a la primera. */
 export namespace GETDocumentVersionsType {
     export interface server {
@@ -197,7 +245,7 @@ export namespace GETDocumentVersionsType {
 
 /**
  * POST DOCUMENT_VERSIONS_API_URL: recupera una versión de un documento como una versión nueva, con sus campos (no sus
- * adjuntos), y devuelve el documento.
+ * adjuntos ni sus enlaces), y devuelve el documento.
  */
 export namespace POSTDocumentVersionsType {
     export interface client {

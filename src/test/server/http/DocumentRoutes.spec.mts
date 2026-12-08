@@ -1,8 +1,9 @@
 /**
- * Tests de los documentos (DOCUMENTS_API_URL, DOCUMENT_FILES_API_URL, DOCUMENT_FILE_API_URL y
- * DOCUMENT_VERSIONS_API_URL), atendidos sin servidor HTTP, con una base de datos en memoria y sin tocar el disco: cada
+ * Tests de los documentos (DOCUMENTS_API_URL, DOCUMENT_FILES_API_URL, DOCUMENT_FILE_API_URL, DOCUMENT_VERSIONS_API_URL
+ * y DOCUMENT_LINKS_API_URL), atendidos sin servidor HTTP, con una base de datos en memoria y sin tocar el disco: cada
  * guardado es una versión, los cambios a la vez no se pisan, recuperar una versión crea otra, la búsqueda mira el
- * texto, los adjuntos se ven por su UUID solo si se puede ver su archivo y cada rol solo hace lo que le permite.
+ * texto, los adjuntos se ven por su UUID solo si se puede ver su archivo, los enlaces se ven en los dos documentos solo
+ * si se pueden ver y cada rol solo hace lo que le permite.
  */
 import { randomBytes } from "crypto"
 import { DatabaseController } from "@server/database/DatabaseController.server.mjs"
@@ -11,7 +12,9 @@ import { StoredFile } from "@server/database/models/StoredFile.server.mjs"
 import { Document } from "@server/database/models/Document.server.mjs"
 import { DocumentVersion } from "@server/database/models/DocumentVersion.server.mjs"
 import { DocumentFile } from "@server/database/models/DocumentFile.server.mjs"
+import { DocumentLink } from "@server/database/models/DocumentLink.server.mjs"
 import { DocumentsController } from "@routes/api/documents/route.server.mjs"
+import { DocumentLinksController } from "@routes/api/documents/links/route.server.mjs"
 import { DocumentFilesController } from "@routes/api/documents/files/route.server.mjs"
 import { DocumentFileController } from "@routes/api/documents/file/route.server.mjs"
 import { DocumentVersionsController } from "@routes/api/documents/versions/route.server.mjs"
@@ -203,6 +206,41 @@ describe("Document routes tests", () => {
         expect(await DocumentFile.count()).toBe(0)
     })
 
+    it("Links documents in both directions and shows each user only the documents they can see", async () => {
+        let first = await create(editor, { title: 'Holguras del PLA' })
+        let second = await create(editor, { title: `Temperaturas del PLA ${'con medidas comprobadas '.repeat(6)}`.trim() })
+        let draft = (await callJson<FullDocument>(DocumentsController, { method: 'POST', user: editor, body: { ...fields({ title: 'Borrador' }), hidden: true } })).data
+
+        let link = (documentId: number, targetId: unknown, user: User = editor) => callJson<{ uuid: string, id: number, title: string }>(DocumentLinksController, { method: 'POST', user, body: { documentId, targetId } })
+        let toSecond = await link(first.id, second.id)
+        expect(toSecond.status).toBe(201)
+        expect(toSecond.data).toEqual({ uuid: jasmine.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/), id: second.id, title: second.title })
+        expect((await link(first.id, second.id)).status).toBe(409)
+        expect((await link(first.id, first.id)).status).toBe(400)
+        expect((await link(first.id, 999)).status).toBe(404)
+        expect((await link(first.id, String(second.id))).status).toBe(404)
+        expect((await link(second.id, first.id, visitor)).status).toBe(403)
+        expect((await link(second.id, first.id)).status).toBe(201)
+        expect((await link(first.id, draft.id)).status).toBe(201)
+
+        let read = async (id: number, user: User) => (await callJson<GETDocumentType.server>(DocumentsController, { method: 'GET', user, query: { id: String(id) } })).data.document
+        expect((await read(first.id, editor)).links.map(item => item.title)).toEqual([second.title, 'Borrador'])
+        expect((await read(first.id, visitor)).links.map(item => item.title)).toEqual([second.title])
+        expect((await read(first.id, editor)).linkedFrom).toEqual([{ id: second.id, title: second.title }])
+        expect((await read(draft.id, editor)).linkedFrom).toEqual([{ id: first.id, title: 'Holguras del PLA' }])
+
+        let unlink = (body: unknown) => callJson(DocumentLinksController, { method: 'DELETE', user: editor, body })
+        expect((await unlink({ documentId: second.id, uuid: toSecond.data.uuid })).status).toBe(404)
+        expect((await unlink({ documentId: first.id, uuid: toSecond.data.uuid.toUpperCase() })).status).toBe(404)
+        expect((await unlink(null)).status).toBe(404)
+        expect((await unlink({ documentId: first.id, uuid: toSecond.data.uuid })).status).toBe(200)
+        expect((await read(second.id, editor)).linkedFrom).toEqual([])
+        expect(await Document.count()).toBe(3)
+
+        await callJson(DocumentsController, { method: 'DELETE', user: admin, body: { id: second.id } })
+        expect((await DocumentLink.findAll()).map(item => [item.documentId, item.targetId])).toEqual([[first.id, draft.id]])
+    })
+
     it("Shows the hidden documents only to the roles that can edit, without a version", async () => {
         let visible = await create(editor, { title: 'Visible con holgura' })
         let hidden = await callJson<FullDocument>(DocumentsController, { method: 'POST', user: editor, body: { ...fields({ title: 'Borrador con holgura', type: 'Secreto', tags: ['oculta'] }), hidden: true } })
@@ -300,7 +338,7 @@ describe("Document routes tests", () => {
 
     it("Gives nothing without a session, and the history only to the admin", async () => {
         let document = await create()
-        let routes = [DocumentsController, DocumentFilesController, DocumentFileController, DocumentVersionsController]
+        let routes = [DocumentsController, DocumentFilesController, DocumentFileController, DocumentVersionsController, DocumentLinksController]
         for (const route of routes) {
             for (const method of ['GET', 'POST', 'PATCH', 'DELETE']) {
                 expect(await callRoute(route, { method, user: null, body: { id: document.id } })).withContext(`${route.name} ${method}`).toEqual({ kind: 'notFound' })
