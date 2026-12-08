@@ -1,14 +1,15 @@
 /**
  * Tests de las herramientas de la IA de los documentos (@see DocumentTools) y de su cola de propuestas, con una base de
  * datos en memoria: leer, buscar y crear al momento (siempre «En pruebas» y sin repetir títulos), adjuntar archivos
- * con su UUID, y proponer cambios, borrados y quitar adjuntos, que solo se hacen al aceptarlos, guardan una versión
- * nueva y no se pisan entre usuarios.
+ * y enlazar documentos con su UUID, y proponer cambios, borrados y quitar adjuntos y enlaces, que solo se hacen al
+ * aceptarlos, guardan una versión nueva y no se pisan entre usuarios.
  */
 import { randomBytes } from "crypto"
 import type { User } from "@server/database/models/User.server.mjs"
 import { StoredFile } from "@server/database/models/StoredFile.server.mjs"
 import { Document } from "@server/database/models/Document.server.mjs"
 import { DocumentFile } from "@server/database/models/DocumentFile.server.mjs"
+import { DocumentLink } from "@server/database/models/DocumentLink.server.mjs"
 import { DocumentVersion } from "@server/database/models/DocumentVersion.server.mjs"
 import { callTool } from "@src/test/server/ai/callTool.server.mjs"
 import { accept, ai, answer, hashOf, propose, queue, setupAiTests, use, view } from "@src/test/server/ai/aiTests.server.mjs"
@@ -69,6 +70,34 @@ describe("AI document tools tests", () => {
 
         let read = await use<{ files: Record<string, unknown>[] }>('ver_documento', { id })
         expect(read.files).toEqual([{ uuid: attached.uuid, name: 'pieza montada.png', type: 'image/png', bytes: 10, archivo_id: file.id, enlace: `adjunto:${attached.uuid}` }])
+    })
+
+    it("Links documents by their UUID for the AI to cite them, and removes a link only through an accepted proposal", async () => {
+        let id = await create()
+        let other = await create('Temperaturas del PLA')
+
+        let wrongName = await callTool(ana, 'crear_enlace', { id, documento: 'Holguras', destino_id: other, destino: 'Humedad' })
+        expect(wrongName.isError).toBeTrue()
+        let itself = await callTool(ana, 'crear_enlace', { id, documento: 'Holguras', destino_id: id, destino: 'Holguras' })
+        expect(itself.text).toContain('a sí mismo')
+        let linked = await use<{ uuid: string, id: number, title: string, enlace: string, ejemplo: string, ya_estaba: boolean }>('crear_enlace', { id, documento: 'holguras', destino_id: other, destino: 'temperaturas' })
+        expect([linked.id, linked.ejemplo, linked.ya_estaba]).toEqual([other, `[Temperaturas del PLA](documento:${linked.uuid})`, false])
+        let again = await use<{ uuid: string, ya_estaba: boolean }>('crear_enlace', { id, documento: 'holguras', destino_id: other, destino: 'temperaturas' })
+        expect([again.uuid, again.ya_estaba]).toEqual([linked.uuid, true])
+
+        let read = await use<{ links: Record<string, unknown>[] }>('ver_documento', { id })
+        expect(read.links).toEqual([{ uuid: linked.uuid, id: other, title: 'Temperaturas del PLA', enlace: `documento:${linked.uuid}` }])
+        let target = await use<{ linkedFrom: Record<string, unknown>[] }>('ver_documento', { id: other })
+        expect(target.linkedFrom).toEqual([{ id, title: 'Holguras del PLA' }])
+
+        await accept('editar_documento', { id, documento: 'Holguras', texto: `Ver [las temperaturas](documento:${linked.uuid}) y [otra vez](documento:${linked.uuid}).` })
+        let proposal = await propose('quitar_enlace_documento', { id, documento: 'Holguras', enlace: linked.uuid })
+        let { data } = await view(proposal)
+        expect(data.proposal!.title).toBe('Quitar el enlace a «Temperaturas del PLA» del documento «Holguras del PLA»')
+        expect(data.proposal!.note).toContain('El texto lo cita')
+        expect(await DocumentLink.count()).toBe(1)
+        await accept('quitar_enlace_documento', { id, documento: 'Holguras', enlace: linked.uuid })
+        expect([await DocumentLink.count(), await Document.count()]).toEqual([0, 2])
     })
 
     it("Changes a document only when the proposal is accepted, as a new version", async () => {
@@ -175,6 +204,9 @@ describe("AI document tools tests", () => {
             ['editar_documento', { id, documento: 'Holguras', estado: 'listo' }, ''],
             ['editar_documento', { id, documento: 'Holguras', tipo: 'x'.repeat(61) }, ''],
             ['quitar_adjunto_documento', { id, documento: 'Holguras', adjunto: '' }, 'Ese adjunto no está en el documento'],
+            ['crear_enlace', { id, documento: 'Holguras', destino_id: 999, destino: 'Otro' }, 'El documento no existe'],
+            ['crear_enlace', { id, documento: 'Holguras', destino_id: '1', destino: 'Otro' }, ''],
+            ['quitar_enlace_documento', { id, documento: 'Holguras', enlace: '' }, 'Ese enlace no está en el documento'],
         ]
         for (const [tool, args, message] of errors) {
             let result = await callTool(ana, tool, args)

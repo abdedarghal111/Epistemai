@@ -1,13 +1,16 @@
 /**
  * Las herramientas de la IA de los documentos (@see /src/server/ai/AiTools.server.mts): listarlos, buscarlos, leer uno
- * con sus adjuntos (con el nombre y el id de su archivo), crear uno (siempre «En pruebas») y adjuntarle un archivo de
- * la biblioteca al momento, y proponer cambiarlo, borrarlo o quitarle un adjunto. Las descripciones llevan las reglas
- * de escritura de los documentos.
+ * con sus adjuntos (con el nombre y el id de su archivo), sus enlaces y los documentos que lo enlazan, crear uno
+ * (siempre «En pruebas»), adjuntarle un archivo de la biblioteca y enlazarle otro documento al momento, y proponer
+ * cambiarlo, borrarlo o quitarle un adjunto o un enlace. Las descripciones llevan las reglas de escritura de los
+ * documentos.
  */
 import * as z from 'zod'
 import { DocumentsController } from '@routes/api/documents/route.server.mjs'
 import { DocumentFilesController } from '@routes/api/documents/files/route.server.mjs'
+import { DocumentLinksController } from '@routes/api/documents/links/route.server.mjs'
 import { DocumentFile } from '@server/database/models/DocumentFile.server.mjs'
+import { DocumentLink } from '@server/database/models/DocumentLink.server.mjs'
 import { DocumentVersion } from '@server/database/models/DocumentVersion.server.mjs'
 import { FileStorage } from '@server/files/FileStorage.server.mjs'
 import { call, changes, checkName, checkNew, ID, line, lostText, multiline, nameOf, ToolError, type AiTool } from '@server/ai/tools/AiTool.server.mjs'
@@ -17,6 +20,7 @@ import {
     ATTACHMENT_SCHEME,
     DOCUMENT_STATE_NAMES,
     DOCUMENT_STATES,
+    LINK_SCHEME,
     MAX_DOCUMENT_BODY,
     MAX_DOCUMENT_SUMMARY,
     MAX_DOCUMENT_TAG,
@@ -29,12 +33,13 @@ import {
     type GETDocumentsType,
     type GETDocumentType,
     type POSTDocumentFilesType,
+    type POSTDocumentLinksType,
     type POSTDocumentsType,
 } from '@lib/api/DocumentsApi.mjs'
 import { canDelete } from '@lib/api/AccountApi.mjs'
 
 /** Las reglas con las que se escriben los documentos. */
-const WRITING_RULES = 'Reglas de escritura: frases claras y afirmativas, en español de España; solo lo comprobado, sin suposiciones ni «quizá», «debería» o «parece»; las medidas con coma decimal y su unidad (0,15 mm); lo que no se ha comprobado no se escribe como un hecho. El texto va en Markdown (títulos con #, listas, tablas, **negrita**, `código` y enlaces); un adjunto se pone con su enlace: ![descripción](adjunto:UUID) para una imagen o [nombre](adjunto:UUID) para otro archivo, con el UUID que da ver_documento o crear_adjunto.'
+const WRITING_RULES = 'Reglas de escritura: frases claras y afirmativas, en español de España; solo lo comprobado, sin suposiciones ni «quizá», «debería» o «parece»; las medidas con coma decimal y su unidad (0,15 mm); lo que no se ha comprobado no se escribe como un hecho. El texto va en Markdown (títulos con #, listas, tablas, **negrita**, `código` y enlaces); un adjunto se pone con su enlace: ![descripción](adjunto:UUID) para una imagen o [nombre](adjunto:UUID) para otro archivo, con el UUID que da ver_documento o crear_adjunto; y otro documento enlazado se cita con [texto](documento:UUID), con el UUID que da ver_documento o crear_enlace, tantas veces como haga falta.'
 
 /** Los campos de los documentos que da la IA, con su nombre en la API. */
 const DOCUMENT_BODY = { titulo: 'title', resumen: 'summary', etiquetas: 'tags', tipo: 'type', estado: 'state', texto: 'body' }
@@ -133,7 +138,7 @@ export const DOCUMENT_TOOLS: AiTool[] = [
     {
         name: 'ver_documento',
         title: 'Leer un documento',
-        description: 'Un documento entero: sus campos, su texto en Markdown, su versión y sus adjuntos (files) que puede ver el usuario, cada uno con su UUID (el que se usa en el texto, adjunto:UUID), el id y el nombre de su archivo en la biblioteca, su tipo y su tamaño. Para ver lo que hay dentro de un adjunto, usa ver_archivo con su archivo_id.',
+        description: 'Un documento entero: sus campos, su texto en Markdown, su versión, sus adjuntos (files) que puede ver el usuario, cada uno con su UUID (el que se usa en el texto, adjunto:UUID), el id y el nombre de su archivo en la biblioteca, su tipo y su tamaño; los documentos a los que enlaza (links), cada uno con el UUID del enlace (el que se usa en el texto, documento:UUID), su id y su título; y los documentos que lo enlazan (linkedFrom). Para ver lo que hay dentro de un adjunto, usa ver_archivo con su archivo_id; para leer un documento enlazado, ver_documento con su id.',
         input: z.object({ id: ID.describe('El id del documento (en listar_documentos)') }),
         kind: 'read',
         run: async (user, args) => {
@@ -146,6 +151,7 @@ export const DOCUMENT_TOOLS: AiTool[] = [
                     archivo_id: attachments.find(attachment => attachment.uuid === file.uuid)?.fileId ?? null,
                     enlace: `${ATTACHMENT_SCHEME}${file.uuid}`,
                 })),
+                links: document.links.map(link => ({ ...link, enlace: `${LINK_SCHEME}${link.uuid}` })),
             }
         },
     },
@@ -193,6 +199,33 @@ export const DOCUMENT_TOOLS: AiTool[] = [
                 : (await findDocument(user, args.id)).files.find(other => other.uuid === existing.uuid)!
             let image = file.type.startsWith('image/')
             return { ...file, enlace: `${ATTACHMENT_SCHEME}${file.uuid}`, ejemplo: `${image ? '!' : ''}[${file.name}](${ATTACHMENT_SCHEME}${file.uuid})`, ya_estaba: existing !== null }
+        },
+    },
+    {
+        name: 'crear_enlace',
+        title: 'Enlazar un documento a otro',
+        description: 'Enlaza al momento un documento a otro relacionado (en listar_documentos o buscar_documentos): el enlace sale en los dos documentos, en el que enlaza como «Enlaza a» y en el enlazado como «Lo enlazan». Devuelve el UUID del enlace y el enlace que se pone en el texto para citarlo, tantas veces como haga falta, que después se añade con editar_documento. Si ya estaba enlazado, da su UUID.',
+        input: z.object({
+            id: ID.describe('El id del documento que enlaza'),
+            documento: nameOf('del documento que enlaza'),
+            destino_id: ID.describe('El id del documento enlazado'),
+            destino: nameOf('del documento enlazado'),
+        }),
+        kind: 'write',
+        check: async (user, args) => {
+            await namedDocument(user, args)
+            let target = await findDocument(user, args.destino_id)
+            checkName('El documento enlazado', args.destino_id, target.title, args.destino)
+            if (Number(args.destino_id) === Number(args.id)) {
+                throw new ToolError('Un documento no se puede enlazar a sí mismo')
+            }
+        },
+        run: async (user, args) => {
+            const existing = await DocumentLink.findOne({ where: { documentId: Number(args.id), targetId: Number(args.destino_id) } })
+            let link = existing === null
+                ? await call<POSTDocumentLinksType.server>(DocumentLinksController, user, 'POST', { body: { documentId: args.id, targetId: args.destino_id } })
+                : (await findDocument(user, args.id)).links.find(other => other.uuid === existing.uuid)!
+            return { ...link, enlace: `${LINK_SCHEME}${link.uuid}`, ejemplo: `[${link.title}](${LINK_SCHEME}${link.uuid})`, ya_estaba: existing !== null }
         },
     },
     {
@@ -260,9 +293,41 @@ export const DOCUMENT_TOOLS: AiTool[] = [
         },
     },
     {
+        name: 'quitar_enlace_documento',
+        title: 'Quitar un enlace de un documento',
+        description: 'Propone quitar un enlace de un documento a otro: el documento enlazado no cambia, y donde el texto lo cita se ve «Documento no disponible» (quita también sus citas del texto con editar_documento). No lo quita: devuelve un enlace para que el usuario lo acepte o lo rechace.',
+        input: z.object({
+            id: ID.describe('El id del documento que enlaza'),
+            documento: nameOf('del documento que enlaza'),
+            enlace: z.string().trim().max(36).describe('El UUID del enlace (en ver_documento)'),
+        }),
+        kind: 'proposal',
+        check: async (user, args) => {
+            let document = await namedDocument(user, args)
+            if (!document.links.some(link => link.uuid === args.enlace)) {
+                throw new ToolError('Ese enlace no está en el documento')
+            }
+        },
+        run: (user, args) => call(DocumentLinksController, user, 'DELETE', { body: { documentId: args.id, uuid: args.enlace } }),
+        describe: async (user, args) => {
+            let document = await namedDocument(user, args)
+            let link = document.links.find(other => other.uuid === args.enlace)
+            if (link === undefined) {
+                throw new ToolError('Ese enlace no está en el documento')
+            }
+            let used = document.body.includes(`${LINK_SCHEME}${link.uuid}`)
+            return {
+                title: `Quitar el enlace a «${link.title}» del documento «${document.title}»`,
+                changes: [],
+                note: `El documento enlazado no cambia.${used ? ' El texto lo cita: donde aparece se verá «Documento no disponible».' : ''}`,
+                danger: true,
+            }
+        },
+    },
+    {
         name: 'borrar_documento',
         title: 'Borrar un documento',
-        description: 'Propone borrar un documento con todas sus versiones; sus adjuntos siguen en la biblioteca. Solo con el rol de administración. No lo borra: devuelve un enlace para que el usuario lo acepte o lo rechace.',
+        description: 'Propone borrar un documento con todas sus versiones y sus enlaces; sus adjuntos siguen en la biblioteca. Solo con el rol de administración. No lo borra: devuelve un enlace para que el usuario lo acepte o lo rechace.',
         input: z.object({
             id: ID.describe('El id del documento'),
             documento: nameOf('del documento'),
@@ -281,7 +346,7 @@ export const DOCUMENT_TOOLS: AiTool[] = [
             return {
                 title: `Borrar el documento «${document.title}»`,
                 changes: [],
-                note: `Se borra con ${versions === 1 ? 'su única versión' : `sus ${versions} versiones`}. Sus adjuntos (${document.files.length}) siguen en la biblioteca.`,
+                note: `Se borra con ${versions === 1 ? 'su única versión' : `sus ${versions} versiones`} y sus enlaces; donde otros documentos lo citan se verá «Documento no disponible». Sus adjuntos (${document.files.length}) siguen en la biblioteca.`,
                 danger: true,
             }
         },
