@@ -6,7 +6,7 @@
     "url": "https://github.com/abdedarghal111"
   },
   "name": "epistemai",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Portal privado de conocimiento comprobado en Markdown, con un conector para Claude",
   "license": "MIT",
   "repository": {

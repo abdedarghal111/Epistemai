@@ -22,6 +22,14 @@
  *      Logger.success("Columna 'role' añadida a 'users'", 2)
  *  }],
  */
-const versions: [string, () => Promise<void>][] = []
+const versions: [string, () => Promise<void>][] = [
+    // la tabla de los enlaces entre documentos
+    ['1.1.0', async () => {
+        const { Logger } = await import('@server/core/Logger.server.mjs')
+        const { DocumentLink } = await import('@server/database/models/DocumentLink.server.mjs')
+        await DocumentLink.sync()
+        Logger.success(`Tabla '${DocumentLink.table}' creada`, 2)
+    }],
+]
 
 export default versions
