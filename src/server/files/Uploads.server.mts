@@ -4,8 +4,13 @@
  * después que no llevan código ni enlaces a otros sitios, y comprueba la extensión y el contenido del resto.
  */
 import sharp from 'sharp'
+import { dirname, resolve } from 'path'
+import { fileURLToPath } from 'url'
 import { ATTACHMENT_EXTENSIONS } from '@lib/api/FilesApi.mjs'
 import { cleanSvg, hasForbidden } from '@server/files/Svg.server.mjs'
+
+/** La configuración de fontconfig con las fuentes de los textos de los SVG (la carpeta fonts). */
+process.env.FONTCONFIG_FILE = resolve(dirname(fileURLToPath(import.meta.url)), 'fonts', 'fonts.conf')
 
 /** Los formatos de imagen, tal como los detecta sharp, que se rehacen en WebP. */
 const IMAGE_FORMATS = ['jpeg', 'png', 'webp', 'gif', 'heif', 'tiff']
