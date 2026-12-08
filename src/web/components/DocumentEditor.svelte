@@ -5,8 +5,9 @@ usan como sugerencias), el estado, si está visible o escondido, las etiquetas (
 texto en Markdown con su vista
 previa (al lado en el escritorio y en otra pestaña en el teléfono). En un documento guardado, sus adjuntos: elegir un
 archivo de la biblioteca (@see FileLibrary.svelte), ponerlo en el texto donde está el cursor y quitarlo del documento
-sin borrarlo de la biblioteca. Al guardar, lleva al documento. Habla con DOCUMENTS_API_URL y DOCUMENT_FILES_API_URL
-(@see /src/lib/api/DocumentsApi.mts).
+sin borrarlo de la biblioteca; y sus documentos enlazados: elegir uno (@see DocumentPicker.svelte), citarlo en el
+texto donde está el cursor y quitar el enlace. Al guardar, lleva al documento. Habla con DOCUMENTS_API_URL,
+DOCUMENT_FILES_API_URL y DOCUMENT_LINKS_API_URL (@see /src/lib/api/DocumentsApi.mts).
 
 Uso:  <DocumentEditor client:load />
 -->
@@ -18,28 +19,35 @@ Uso:  <DocumentEditor client:load />
     import Field from '@components/Field.svelte'
     import FileLibrary from '@components/FileLibrary.svelte'
     import Icon from '@components/Icon.svelte'
+    import DocumentPicker from '@components/DocumentPicker.svelte'
     import Markdown from '@components/Markdown.svelte'
     import Segmented from '@components/Segmented.svelte'
     import {
         ATTACHMENT_SCHEME,
         DOCUMENT_FILES_API_URL,
+        DOCUMENT_LINKS_API_URL,
         DOCUMENT_STATE_NAMES,
         DOCUMENT_STATES,
         DOCUMENT_URL,
         DOCUMENTS_API_URL,
+        LINK_SCHEME,
         MAX_DOCUMENT_BODY,
         MAX_DOCUMENT_SUMMARY,
         MAX_DOCUMENT_TITLE,
         MAX_DOCUMENT_TYPE,
         splitTags,
         type DELETEDocumentFilesType,
+        type DELETEDocumentLinksType,
         type DocumentFields,
         type DocumentFile,
+        type DocumentItem,
+        type DocumentLink,
         type DocumentState,
         type GETDocumentsType,
         type GETDocumentType,
         type PATCHDocumentsType,
         type POSTDocumentFilesType,
+        type POSTDocumentLinksType,
         type POSTDocumentsType,
     } from '@lib/api/DocumentsApi.mts'
     import { fileSize, INLINE_TYPES, type StoredFile } from '@lib/api/FilesApi.mts'
@@ -65,6 +73,7 @@ Uso:  <DocumentEditor client:load />
     let summary = $state('')
     let body = $state('')
     let files = $state<DocumentFile[]>([])
+    let links = $state<DocumentLink[]>([])
     let types = $state<string[]>([])
     let knownTags = $state<string[]>([])
 
@@ -72,8 +81,10 @@ Uso:  <DocumentEditor client:load />
     let saving = $state(false)
     let error = $state('')
     let filesError = $state('')
+    let linksError = $state('')
     let tab = $state('write')
     let choosing = $state(false)
+    let choosingDocument = $state(false)
     // lo guardado, para avisar al salir con cambios sin guardar
     let saved = ''
     let textarea = $state<HTMLTextAreaElement>()
@@ -104,6 +115,7 @@ Uso:  <DocumentEditor client:load />
                 summary = document.summary
                 body = document.body
                 files = document.files
+                links = document.links
                 types = data.types
                 knownTags = data.tags
             }
@@ -195,13 +207,66 @@ Uso:  <DocumentEditor client:load />
         let after = body.slice(end)
         let opening = before === '' || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n'
         let closing = after === '' || after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n'
-        let snippet = `${opening}${image ? '!' : ''}[${name}](${ATTACHMENT_SCHEME}${file.uuid})${closing}`
-        body = `${before}${snippet}${after}`
+        place(`${opening}${image ? '!' : ''}[${name}](${ATTACHMENT_SCHEME}${file.uuid})${closing}`)
+    }
+
+    /**
+     * Pone un texto en lugar de lo seleccionado (o donde está el cursor) y deja el cursor detrás
+     */
+    function place(snippet: string) {
+        let start = textarea?.selectionStart ?? body.length
+        let end = textarea?.selectionEnd ?? body.length
+        body = `${body.slice(0, start)}${snippet}${body.slice(end)}`
         tab = 'write'
         requestAnimationFrame(() => {
             textarea?.focus()
             textarea?.setSelectionRange(start + snippet.length, start + snippet.length)
         })
+    }
+
+    /**
+     * Enlaza al documento el documento elegido
+     */
+    async function linkDocument(target: DocumentItem) {
+        choosingDocument = false
+        linksError = ''
+        try {
+            let payload: POSTDocumentLinksType.client = { documentId: id!, targetId: target.id }
+            links = [...links, await callApi<POSTDocumentLinksType.server>(DOCUMENT_LINKS_API_URL, 'POST', payload)]
+        } catch (e) {
+            linksError = (e as Error).message
+        }
+    }
+
+    /**
+     * Quita un enlace del documento, tras confirmarlo (el documento enlazado no cambia)
+     */
+    async function unlinkDocument(link: DocumentLink) {
+        let used = body.includes(`${LINK_SCHEME}${link.uuid}`)
+        let text = `El documento enlazado no cambia.${used ? ' El texto lo cita: donde aparece se verá «Documento no disponible».' : ''}`
+        if (!await confirmAction(`¿Quitar el enlace a «${link.title}»?`, text, 'Quitar el enlace')) {
+            return
+        }
+        linksError = ''
+        try {
+            let payload: DELETEDocumentLinksType.client = { documentId: id!, uuid: link.uuid }
+            await callApi<DELETEDocumentLinksType.server>(DOCUMENT_LINKS_API_URL, 'DELETE', payload)
+            links = links.filter(other => other.uuid !== link.uuid)
+        } catch (e) {
+            linksError = (e as Error).message
+        }
+    }
+
+    /**
+     * Cita un documento enlazado en el texto, donde está el cursor: con el texto seleccionado o, si no lo hay, con su
+     * título
+     */
+    function cite(link: DocumentLink) {
+        let start = textarea?.selectionStart ?? body.length
+        let end = textarea?.selectionEnd ?? body.length
+        let selected = body.slice(start, end).trim()
+        let label = (selected !== '' && !selected.includes('\n') ? selected : link.title).replace(/[[\]\\]/g, '')
+        place(`[${label}](${LINK_SCHEME}${link.uuid})`)
     }
 </script>
 
@@ -270,7 +335,7 @@ Uso:  <DocumentEditor client:load />
                     {#if body.trim() === ''}
                         <p class="text-apagado">La vista previa aparece al escribir.</p>
                     {:else}
-                        <Markdown source={body} {files} />
+                        <Markdown source={body} {files} {links} />
                     {/if}
                 </div>
             </div>
@@ -306,6 +371,33 @@ Uso:  <DocumentEditor client:load />
             {/if}
         </section>
 
+        <section class="tarjeta flex flex-col gap-3 p-4" aria-label="Documentos enlazados">
+            <h2 class="etiqueta">Documentos enlazados</h2>
+            {#if id === null}
+                <p class="text-sm text-apagado">Guarda el documento para enlazarle otros.</p>
+            {:else}
+                <Alert message={linksError} />
+                {#if links.length > 0}
+                    <ul class="flex flex-col rounded-sm border border-borde">
+                        {#each links as link (link.uuid)}
+                            <li class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-borde px-3 py-2 last:border-b-0">
+                                <span class="shrink-0 text-acento"><Icon name="link" size={18} /></span>
+                                <span class="min-w-0 grow basis-40 text-[13px] font-medium break-words">{link.title}</span>
+                                <span class="flex gap-2">
+                                    <button type="button" class="boton-secundario px-3 py-1.5 text-[13px]" onclick={() => cite(link)}>Citar en el texto</button>
+                                    <button type="button" class="boton-secundario px-3 py-1.5 text-[13px]" onclick={() => unlinkDocument(link)}>Quitar</button>
+                                </span>
+                            </li>
+                        {/each}
+                    </ul>
+                {/if}
+                <button type="button" class="hueco flex min-h-11 items-center justify-center gap-2 px-3 py-2.5" onclick={() => choosingDocument = true}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    Enlazar un documento
+                </button>
+            {/if}
+        </section>
+
         <Alert message={error} />
 
         <div class="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 flex justify-end gap-2.5 border-t border-borde bg-hoja px-4 py-3 md:static md:border-0 md:bg-transparent md:p-0">
@@ -316,5 +408,9 @@ Uso:  <DocumentEditor client:load />
 
     {#if choosing}
         <FileLibrary onselect={link} onclose={() => choosing = false} />
+    {/if}
+
+    {#if choosingDocument}
+        <DocumentPicker current={id!} exclude={links.map(other => other.id)} onselect={linkDocument} onclose={() => choosingDocument = false} />
     {/if}
 {/if}

@@ -104,7 +104,7 @@ Uso:  {#if open}<DocumentHistory {document} onrestore={restored => document = re
             </div>
             <div class="max-h-[50dvh] overflow-y-auto rounded-sm border border-borde p-3">
                 {#if selected.body.trim() !== ''}
-                    <Markdown source={selected.body} files={document.files} />
+                    <Markdown source={selected.body} files={document.files} links={document.links} />
                 {:else}
                     <p class="text-apagado">Sin texto.</p>
                 {/if}

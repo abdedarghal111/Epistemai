@@ -1,7 +1,8 @@
 <!--
 @component
 Un documento abierto (el de ?id=… en la url): el tipo y la fecha, el título, el estado y las etiquetas, el resumen, el
-texto en Markdown (@see Markdown.svelte) y sus adjuntos. Con un rol que puede cambiar, el botón para editarlo; con el
+texto en Markdown (@see Markdown.svelte), sus adjuntos y sus relacionados: los documentos a los que enlaza y los que
+lo enlazan, por su título y con un enlace a cada uno. Con un rol que puede cambiar, el botón para editarlo; con el
 de la administración, su historial de versiones (@see DocumentHistory.svelte) y el botón para borrarlo. Habla con
 DOCUMENTS_API_URL (@see /src/lib/api/DocumentsApi.mts).
 
@@ -20,6 +21,7 @@ Uso:  <DocumentView client:load />
     import {
         DOCUMENT_EDIT_URL,
         DOCUMENT_FILE_API_URL,
+        DOCUMENT_URL,
         DOCUMENTS_API_URL,
         type DELETEDocumentsType,
         type FullDocument,
@@ -112,7 +114,7 @@ Uso:  <DocumentView client:load />
         {/if}
 
         {#if document.body.trim() !== ''}
-            <Markdown source={document.body} files={document.files} />
+            <Markdown source={document.body} files={document.files} links={document.links} />
         {:else}
             <p class="text-apagado">Este documento todavía no tiene texto.</p>
         {/if}
@@ -131,6 +133,29 @@ Uso:  <DocumentView client:load />
                         </li>
                     {/each}
                 </ul>
+            </section>
+        {/if}
+
+        {#if document.links.length > 0 || document.linkedFrom.length > 0}
+            <section class="flex flex-col gap-3 border-t border-borde pt-4" aria-labelledby="relacionados">
+                <h2 id="relacionados" class="etiqueta">Relacionados</h2>
+                {#each [{ name: 'Enlaza a', list: document.links }, { name: 'Lo enlazan', list: document.linkedFrom }] as group (group.name)}
+                    {#if group.list.length > 0}
+                        <div class="flex flex-col gap-1">
+                            <h3 class="text-[13px] text-apagado">{group.name}</h3>
+                            <ul class="flex flex-col gap-1">
+                                {#each group.list as related (related.id)}
+                                    <li>
+                                        <a class="flex min-h-11 items-center gap-3 rounded-sm px-2 py-1.5 hover:bg-papel" href="{DOCUMENT_URL}?id={related.id}">
+                                            <span class="shrink-0 text-acento"><Icon name="link" size={18} /></span>
+                                            <span class="min-w-0 grow text-sm font-medium break-words">{related.title}</span>
+                                        </a>
+                                    </li>
+                                {/each}
+                            </ul>
+                        </div>
+                    {/if}
+                {/each}
             </section>
         {/if}
 

@@ -3,21 +3,24 @@
 El texto de un documento en Markdown, pintado con elementos de la web a partir del árbol que da parseMarkdown (@see
 /src/lib/Markdown.mts), sin HTML. Los títulos bajan un nivel (# es un h2, debajo del título del documento). Los
 enlaces y las imágenes de los adjuntos (adjunto:UUID) llevan a DOCUMENT_FILE_API_URL; los que no están en files (no
-existen o el usuario no los puede ver) se muestran como «Adjunto no disponible».
+existen o el usuario no los puede ver) se muestran como «Adjunto no disponible». Las citas de los documentos enlazados
+(documento:UUID) llevan a su página; las que no están en links, como «Documento no disponible».
 
-Uso:  <Markdown source={document.body} files={document.files} />
+Uso:  <Markdown source={document.body} files={document.files} links={document.links} />
 -->
 <script lang="ts">
-    import { attachmentOf, parseMarkdown, type Block, type Inline } from '@lib/Markdown.mts'
-    import { DOCUMENT_FILE_API_URL, type DocumentFile } from '@lib/api/DocumentsApi.mts'
+    import { attachmentOf, documentLinkOf, parseMarkdown, type Block, type Inline } from '@lib/Markdown.mts'
+    import { DOCUMENT_FILE_API_URL, DOCUMENT_URL, type DocumentFile, type DocumentLink } from '@lib/api/DocumentsApi.mts'
     import { INLINE_TYPES } from '@lib/api/FilesApi.mts'
 
     interface Props {
         source: string
         files: DocumentFile[]
+        // los documentos enlazados (sin ellos, sus citas se ven como no disponibles)
+        links?: DocumentLink[]
     }
 
-    let { source, files }: Props = $props()
+    let { source, files, links = [] }: Props = $props()
 
     const blocks = $derived(parseMarkdown(source))
 
@@ -38,6 +41,16 @@ Uso:  <Markdown source={document.body} files={document.files} />
     }
 
     /**
+     * El documento enlazado al que lleva una dirección, si es de un enlace a un documento
+     *
+     * @returns El enlace, null si es de un enlace que no está o undefined si no es de un enlace a un documento
+     */
+    function documentLink(href: string): DocumentLink | null | undefined {
+        let uuid = documentLinkOf(href)
+        return uuid === null ? undefined : links.find(link => link.uuid === uuid) ?? null
+    }
+
+    /**
      * La url del archivo de un adjunto
      */
     function fileUrl(file: DocumentFile): string {
@@ -52,8 +65,8 @@ Uso:  <Markdown source={document.body} files={document.files} />
     }
 </script>
 
-{#snippet missing()}
-    <span class="rounded-sm bg-hueco px-1.5 py-0.5 text-sm text-apagado">Adjunto no disponible</span>
+{#snippet missing(text = 'Adjunto no disponible')}
+    <span class="rounded-sm bg-hueco px-1.5 py-0.5 text-sm text-apagado">{text}</span>
 {/snippet}
 
 {#snippet inlines(nodes: Inline[])}
@@ -72,7 +85,12 @@ Uso:  <Markdown source={document.body} files={document.files} />
             <br>
         {:else if node.kind === 'link'}
             {@const file = attachment(node.href)}
-            {#if file === null}
+            {@const linked = documentLink(node.href)}
+            {#if linked === null}
+                {@render missing('Documento no disponible')}
+            {:else if linked !== undefined}
+                <a class="break-words text-acento underline" href="{DOCUMENT_URL}?id={linked.id}">{@render inlines(node.children)}</a>
+            {:else if file === null}
                 {@render missing()}
             {:else if file === undefined}
                 <a class="break-words text-acento underline" href={node.href} target={node.href.startsWith('#') ? undefined : '_blank'} rel="noopener noreferrer">{@render inlines(node.children)}</a>
