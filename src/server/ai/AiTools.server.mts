@@ -18,6 +18,7 @@ import { AiProposals, type AiProposal } from '@server/ai/AiProposals.server.mjs'
 import { errorMessage, ToolError, type AiTool } from '@server/ai/tools/AiTool.server.mjs'
 import { FILE_TOOLS } from '@server/ai/tools/FileTools.server.mjs'
 import { DOCUMENT_TOOLS } from '@server/ai/tools/DocumentTools.server.mjs'
+import { LINK_TOOLS } from '@server/ai/tools/LinkTools.server.mjs'
 import { AI_PROPOSAL_URL } from '@lib/api/AiApi.mjs'
 import { canEdit } from '@lib/api/AccountApi.mjs'
 
@@ -31,6 +32,7 @@ export const RECENT_CALLS = new Map<number, number[]>()
 export const TOOLS: AiTool[] = [
     ...DOCUMENT_TOOLS,
     ...FILE_TOOLS,
+    ...LINK_TOOLS,
     {
         name: 'ver_cola',
         title: 'Ver la cola de propuestas',
